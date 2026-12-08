@@ -1,0 +1,32 @@
+# Dependências
+node_modules/
+
+# Variáveis de ambiente: versionar somente os arquivos .env.example
+.env
+.env.*
+!.env.example
+
+# Banco de dados SQLite local
+*.sqlite
+*.sqlite3
+*.db
+
+# Saídas de build e testes
+dist/
+build/
+out/
+.next/
+coverage/
+*.tsbuildinfo
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+
+# Sistema operacional e editores
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
