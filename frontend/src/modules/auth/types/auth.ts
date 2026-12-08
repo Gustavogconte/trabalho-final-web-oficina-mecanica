@@ -1,0 +1,36 @@
+import type { ComponentProps, ReactNode } from "react"
+import type { EstadoAcao } from "@/lib/acoes"
+
+export interface LoginScreenProps {
+  /** Página pedida antes do login, vinda de ?destino=. */
+  destino?: string
+}
+
+export interface LoginFormProps {
+  destino?: string
+}
+
+export interface MolduraAuthProps {
+  titulo: string
+  descricao: string
+  rodape: ReactNode
+  children: ReactNode
+}
+
+/** No React 19 `ref` é uma prop comum, então o register() do react-hook-form chega até o input. */
+export type CampoTextoProps = ComponentProps<"input"> & {
+  id: string
+  rotulo: string
+  erro?: string
+  dica?: string
+}
+
+export interface MensagemFormularioProps {
+  estado: EstadoAcao
+}
+
+export interface BotaoEnviarProps {
+  enviando: boolean
+  rotulo: string
+  rotuloEnviando: string
+}
