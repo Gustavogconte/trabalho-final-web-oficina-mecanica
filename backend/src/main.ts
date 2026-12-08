@@ -1,4 +1,4 @@
-import { Logger } from '@nestjs/common';
+import { Logger, ValidationPipe } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
@@ -12,6 +12,16 @@ async function bootstrap() {
   // sucesso sai como { sucesso: true, dados } e erro como { sucesso: false, erro }
   app.useGlobalInterceptors(new RespostaInterceptor());
   app.useGlobalFilters(new TodosErrosFilter());
+
+  // todo body e toda query passam pelo DTO: campo que não está no DTO responde 400
+  // e o transform entrega ao controller a classe do DTO com os tipos convertidos
+  app.useGlobalPipes(
+    new ValidationPipe({
+      whitelist: true,
+      forbidNonWhitelisted: true,
+      transform: true,
+    }),
+  );
 
   // O Next.js ocupa a porta 3000, então a API usa a 3001 por padrão
   const porta = Number(config.get<string>('PORT') ?? 3001);
