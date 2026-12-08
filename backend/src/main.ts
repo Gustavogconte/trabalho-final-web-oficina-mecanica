@@ -2,10 +2,16 @@ import { Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
+import { RespostaInterceptor } from './comum/resposta.interceptor';
+import { TodosErrosFilter } from './comum/todos-erros.filter';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
   const config = app.get(ConfigService);
+
+  // sucesso sai como { sucesso: true, dados } e erro como { sucesso: false, erro }
+  app.useGlobalInterceptors(new RespostaInterceptor());
+  app.useGlobalFilters(new TodosErrosFilter());
 
   // O Next.js ocupa a porta 3000, então a API usa a 3001 por padrão
   const porta = Number(config.get<string>('PORT') ?? 3001);
