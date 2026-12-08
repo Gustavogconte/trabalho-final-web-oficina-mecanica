@@ -12,7 +12,7 @@ import {
   loginSchema,
   usuarioSchema,
 } from "@/lib/schemas/auth"
-import { salvarToken } from "@/lib/sessao"
+import { encerrarSessao, salvarToken } from "@/lib/sessao"
 
 const DESTINO_PADRAO = "/painel"
 
@@ -90,4 +90,9 @@ export async function cadastrar(
   }
 
   redirect(DESTINO_PADRAO)
+}
+
+export async function sair(): Promise<void> {
+  await encerrarSessao()
+  redirect("/login")
 }
