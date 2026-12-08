@@ -1,0 +1,21 @@
+import { Logger } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
+import { NestFactory } from '@nestjs/core';
+import { AppModule } from './app.module';
+
+async function bootstrap() {
+  const app = await NestFactory.create(AppModule);
+  const config = app.get(ConfigService);
+
+  // O Next.js ocupa a porta 3000, então a API usa a 3001 por padrão
+  const porta = Number(config.get<string>('PORT') ?? 3001);
+  const ambiente = config.get<string>('NODE_ENV') ?? 'development';
+
+  await app.listen(porta);
+  Logger.log(
+    `API rodando em http://localhost:${porta} (${ambiente})`,
+    'Bootstrap',
+  );
+}
+
+void bootstrap();
