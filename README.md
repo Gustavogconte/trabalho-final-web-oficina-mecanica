@@ -30,7 +30,10 @@ O sistema centraliza o gerenciamento dos serviços de manutenção e reparação
 ```text
 backend/    API REST em NestJS
 frontend/   Aplicação web em Next.js (App Router)
+docs/       Documentação do projeto
 ```
+
+A arquitetura, o modelo de dados, as regras de negócio, as rotas da API e as páginas estão em [docs/arquitetura.md](docs/arquitetura.md).
 
 ## Como executar localmente
 
