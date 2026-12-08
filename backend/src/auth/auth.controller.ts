@@ -1,4 +1,5 @@
 import { Body, Controller, Get, HttpCode, Post } from '@nestjs/common';
+import { Throttle } from '@nestjs/throttler';
 import { AuthService } from './auth.service';
 import { CadastroDto } from './dto/cadastro.dto';
 import { LoginDto } from './dto/login.dto';
@@ -18,6 +19,8 @@ export class AuthController {
 
   // o login não cria nada, por isso responde 200 em vez do 201 padrão do POST
   @Publico()
+  // só 5 tentativas por minuto, para atrapalhar quem tenta adivinhar senhas
+  @Throttle({ default: { limit: 5, ttl: 60000 } })
   @Post('login')
   @HttpCode(200)
   login(@Body() dto: LoginDto) {

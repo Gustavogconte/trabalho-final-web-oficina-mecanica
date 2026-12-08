@@ -1,6 +1,7 @@
 import { Logger, ValidationPipe } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { NestFactory } from '@nestjs/core';
+import helmet from 'helmet';
 import { AppModule } from './app.module';
 import { RespostaInterceptor } from './comum/resposta.interceptor';
 import { TodosErrosFilter } from './comum/todos-erros.filter';
@@ -8,6 +9,15 @@ import { TodosErrosFilter } from './comum/todos-erros.filter';
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
   const config = app.get(ConfigService);
+
+  // helmet liga os cabeçalhos de segurança do HTTP e esconde que a API usa Express
+  app.use(helmet());
+
+  // só as origens do .env podem chamar a API pelo navegador
+  const origens = (config.get<string>('CORS_ORIGIN') ?? 'http://localhost:3000')
+    .split(',')
+    .map((origem) => origem.trim());
+  app.enableCors({ origin: origens });
 
   // sucesso sai como { sucesso: true, dados } e erro como { sucesso: false, erro }
   app.useGlobalInterceptors(new RespostaInterceptor());

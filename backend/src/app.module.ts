@@ -1,6 +1,7 @@
 import { MiddlewareConsumer, Module, NestModule } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { APP_GUARD } from '@nestjs/core';
+import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { AuthGuard } from './auth/auth.guard';
 import { AuthModule } from './auth/auth.module';
@@ -23,11 +24,18 @@ import { UsuariosModule } from './usuarios/usuarios.module';
         synchronize: config.get<string>('NODE_ENV') !== 'production',
       }),
     }),
+    // até 100 requisições por minuto em cada rota para o mesmo IP (ttl em milissegundos)
+    ThrottlerModule.forRoot({
+      throttlers: [{ ttl: 60000, limit: 100 }],
+      errorMessage: 'Muitas requisições. Tente de novo daqui a pouco.',
+    }),
     UsuariosModule,
     AuthModule,
   ],
   // guards globais: rodam antes de toda rota, na ordem desta lista
   providers: [
+    // primeiro o limite de requisições, para barrar o excesso antes de conferir o token
+    { provide: APP_GUARD, useClass: ThrottlerGuard },
     { provide: APP_GUARD, useClass: AuthGuard },
     // depois do AuthGuard, porque precisa do usuário que ele leu do token
     { provide: APP_GUARD, useClass: PapeisGuard },
