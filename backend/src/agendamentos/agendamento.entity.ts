@@ -4,9 +4,11 @@ import {
   Entity,
   JoinColumn,
   ManyToOne,
+  OneToOne,
   PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from 'typeorm';
+import { OrdemServico } from '../ordens-servico/ordem-servico.entity';
 import { Usuario } from '../usuarios/usuario.entity';
 import { Veiculo } from '../veiculos/veiculo.entity';
 
@@ -60,6 +62,10 @@ export class Agendamento {
   // observação do administrador
   @Column({ type: 'varchar', length: 300, nullable: true })
   observacao: string | null;
+
+  // lado inverso: a coluna agendamentoId fica na tabela ordens_servico
+  @OneToOne(() => OrdemServico, (ordemServico) => ordemServico.agendamento)
+  ordemServico: OrdemServico;
 
   @CreateDateColumn()
   criadoEm: Date;
