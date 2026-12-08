@@ -10,6 +10,10 @@ export class UsuariosRepository {
     private readonly repositorio: Repository<Usuario>,
   ) {}
 
+  buscarPorId(id: number) {
+    return this.repositorio.findOneBy({ id });
+  }
+
   buscarPorEmail(email: string) {
     return this.repositorio.findOneBy({ email });
   }

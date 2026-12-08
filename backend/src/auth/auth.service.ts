@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import * as bcrypt from 'bcrypt';
 import { UsuariosService } from '../usuarios/usuarios.service';
@@ -67,5 +67,14 @@ export class AuthService {
         papel: usuario.papel,
       },
     };
+  }
+
+  async perfil(id: number) {
+    const usuario = await this.usuariosService.buscarPorId(id);
+    // o token pode ser de um usuário que não existe mais (por exemplo, depois de rodar o seed de novo)
+    if (!usuario) {
+      throw new UnauthorizedException('Usuário do token não encontrado');
+    }
+    return usuario;
   }
 }

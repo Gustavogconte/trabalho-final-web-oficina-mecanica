@@ -10,6 +10,8 @@ import { AuthService } from './auth.service';
     UsuariosModule,
     // registerAsync espera o ConfigService para ler o segredo do .env
     JwtModule.registerAsync({
+      // global: o AuthGuard, registrado no AppModule, também usa o JwtService
+      global: true,
       inject: [ConfigService],
       useFactory: (config: ConfigService) => ({
         secret: config.getOrThrow<string>('JWT_SECRET'),

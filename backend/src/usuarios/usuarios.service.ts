@@ -6,6 +6,10 @@ import { UsuariosRepository } from './usuarios.repository';
 export class UsuariosService {
   constructor(private readonly usuariosRepository: UsuariosRepository) {}
 
+  buscarPorId(id: number) {
+    return this.usuariosRepository.buscarPorId(id);
+  }
+
   buscarPorEmail(email: string) {
     return this.usuariosRepository.buscarPorEmail(email);
   }
