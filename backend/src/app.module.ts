@@ -4,6 +4,7 @@ import { APP_GUARD } from '@nestjs/core';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { AuthGuard } from './auth/auth.guard';
 import { AuthModule } from './auth/auth.module';
+import { PapeisGuard } from './auth/papeis.guard';
 import { LoggerMiddleware } from './comum/logger.middleware';
 import { UsuariosModule } from './usuarios/usuarios.module';
 
@@ -26,7 +27,11 @@ import { UsuariosModule } from './usuarios/usuarios.module';
     AuthModule,
   ],
   // guards globais: rodam antes de toda rota, na ordem desta lista
-  providers: [{ provide: APP_GUARD, useClass: AuthGuard }],
+  providers: [
+    { provide: APP_GUARD, useClass: AuthGuard },
+    // depois do AuthGuard, porque precisa do usuário que ele leu do token
+    { provide: APP_GUARD, useClass: PapeisGuard },
+  ],
 })
 export class AppModule implements NestModule {
   configure(consumer: MiddlewareConsumer) {

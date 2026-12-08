@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
+import { ListarUsuariosQueryDto } from './dto/listar-usuarios-query.dto';
 import { Usuario } from './usuario.entity';
 
 @Injectable()
@@ -30,5 +31,15 @@ export class UsuariosRepository {
     const usuario = await this.repositorio.save(this.repositorio.create(dados));
     // busca de novo: como a senha tem select: false, ela não volta na consulta
     return this.repositorio.findOneByOrFail({ id: usuario.id });
+  }
+
+  // findAndCount devolve a página e o total; papel undefined não filtra
+  listar(query: ListarUsuariosQueryDto) {
+    return this.repositorio.findAndCount({
+      where: { papel: query.papel },
+      order: { nome: 'ASC' },
+      skip: (query.pagina - 1) * query.limite,
+      take: query.limite,
+    });
   }
 }

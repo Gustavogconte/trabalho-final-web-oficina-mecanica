@@ -1,4 +1,6 @@
 import { Injectable } from '@nestjs/common';
+import { montarPagina } from '../comum/paginacao';
+import { ListarUsuariosQueryDto } from './dto/listar-usuarios-query.dto';
 import { Usuario } from './usuario.entity';
 import { UsuariosRepository } from './usuarios.repository';
 
@@ -20,5 +22,10 @@ export class UsuariosService {
 
   criar(dados: Partial<Usuario>) {
     return this.usuariosRepository.criar(dados);
+  }
+
+  async listar(query: ListarUsuariosQueryDto) {
+    const [itens, total] = await this.usuariosRepository.listar(query);
+    return montarPagina(itens, total, query);
   }
 }
