@@ -1,8 +1,25 @@
 import {
+  type FiltrosAgendamentos,
   FUSO_DA_OFICINA,
   type StatusAgendamento,
   type TipoAgendamento,
 } from "@/lib/schemas/agendamentos"
+
+/** Endereço da lista com os filtros; a página 1 e os filtros vazios ficam fora da URL. */
+export function hrefDaLista(filtros: Partial<FiltrosAgendamentos>) {
+  const parametros = new URLSearchParams()
+  if (filtros.status) {
+    parametros.set("status", filtros.status)
+  }
+  if (filtros.data) {
+    parametros.set("data", filtros.data)
+  }
+  if (filtros.pagina && filtros.pagina > 1) {
+    parametros.set("pagina", String(filtros.pagina))
+  }
+  const consulta = parametros.toString()
+  return consulta ? `/agendamentos?${consulta}` : "/agendamentos"
+}
 
 export const ROTULOS_STATUS: Record<StatusAgendamento, string> = {
   solicitado: "Solicitado",

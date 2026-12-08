@@ -1,6 +1,11 @@
 import type { ComponentProps, ReactNode } from "react"
 import type { UseFormRegisterReturn } from "react-hook-form"
-import type { VeiculoResumo } from "@/lib/schemas/agendamentos"
+import type {
+  AgendamentoLista,
+  FiltrosAgendamentos,
+  StatusAgendamento,
+  VeiculoResumo,
+} from "@/lib/schemas/agendamentos"
 
 export interface Opcao {
   valor: string
@@ -55,4 +60,34 @@ export interface NovoAgendamentoFormProps {
   veiculoInicial: string
   /** Agora na hora da oficina: o input não oferece horários que já passaram. */
   dataMinima: string
+}
+
+export interface AgendamentosScreenProps {
+  /** searchParams da página, ainda sem validar. */
+  parametros: Record<string, string | string[] | undefined>
+}
+
+export interface FiltrosAgendamentosProps {
+  status?: StatusAgendamento
+  data?: string
+}
+
+export interface CartaoAgendamentoProps {
+  agendamento: AgendamentoLista
+  /** O admin vê de quem é o pedido; o cliente só vê os próprios. */
+  mostrarCliente: boolean
+}
+
+export interface SeloStatusProps {
+  status: StatusAgendamento
+}
+
+export interface PaginacaoProps {
+  filtros: FiltrosAgendamentos
+  totalPaginas: number
+}
+
+export interface ErroAgendamentosProps {
+  erro: Error & { digest?: string }
+  reset: () => void
 }
