@@ -1,7 +1,16 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { And, In, LessThan, MoreThanOrEqual, Repository } from 'typeorm';
+import {
+  And,
+  DataSource,
+  In,
+  LessThan,
+  MoreThanOrEqual,
+  Repository,
+} from 'typeorm';
 import { PaginacaoQueryDto } from '../comum/dto/paginacao-query.dto';
+import { OrdemServico } from '../ordens-servico/ordem-servico.entity';
+import { Usuario } from '../usuarios/usuario.entity';
 import { Veiculo } from '../veiculos/veiculo.entity';
 import { Agendamento, StatusAgendamento } from './agendamento.entity';
 
@@ -20,9 +29,13 @@ export class AgendamentosRepository {
   constructor(
     @InjectRepository(Agendamento)
     private readonly repositorio: Repository<Agendamento>,
-    // o veículo é de outro assunto: o repositório dele vem direto do TypeORM
+    // veículo e usuário são de outros assuntos: os repositórios vêm direto do TypeORM
     @InjectRepository(Veiculo)
     private readonly veiculos: Repository<Veiculo>,
+    @InjectRepository(Usuario)
+    private readonly usuarios: Repository<Usuario>,
+    // abre as transações das escritas que precisam acontecer juntas
+    private readonly dataSource: DataSource,
   ) {}
 
   // veículo removido (soft delete) fica de fora da busca automaticamente
@@ -72,6 +85,49 @@ export class AgendamentosRepository {
         ordemServico: { mecanico: true },
       },
       withDeleted: true,
+    });
+  }
+
+  // só encontra o usuário se o papel dele for mecanico
+  buscarMecanico(id: number) {
+    return this.usuarios.findOneBy({ id, papel: 'mecanico' });
+  }
+
+  // confirma e cria a OS aberta na mesma transação:
+  // se uma das escritas falhar, nenhuma das duas fica gravada
+  confirmar(agendamento: Agendamento, mecanicoId: number, observacao?: string) {
+    return this.dataSource.transaction(async (manager) => {
+      await manager.update(Agendamento, agendamento.id, {
+        status: 'confirmado',
+        observacao,
+      });
+      await manager.insert(OrdemServico, {
+        agendamentoId: agendamento.id,
+        veiculoId: agendamento.veiculoId,
+        mecanicoId,
+        status: 'aberta',
+      });
+    });
+  }
+
+  cancelar(id: number, observacao?: string) {
+    return this.repositorio.update(id, { status: 'cancelado', observacao });
+  }
+
+  // agendamento confirmado: a OS ainda aberta é cancelada junto, na mesma transação
+  cancelarComOrdemServico(
+    id: number,
+    ordemServicoId: number,
+    observacao?: string,
+  ) {
+    return this.dataSource.transaction(async (manager) => {
+      await manager.update(Agendamento, id, {
+        status: 'cancelado',
+        observacao,
+      });
+      await manager.update(OrdemServico, ordemServicoId, {
+        status: 'cancelada',
+      });
     });
   }
 }

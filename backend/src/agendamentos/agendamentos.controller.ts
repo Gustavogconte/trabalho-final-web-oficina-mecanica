@@ -4,6 +4,7 @@ import {
   Get,
   Param,
   ParseIntPipe,
+  Patch,
   Post,
   Query,
 } from '@nestjs/common';
@@ -14,6 +15,7 @@ import {
   type UsuarioLogado,
 } from '../auth/usuario-atual.decorator';
 import { AgendamentosService } from './agendamentos.service';
+import { AtualizarStatusAgendamentoDto } from './dto/atualizar-status-agendamento.dto';
 import { CriarAgendamentoDto } from './dto/criar-agendamento.dto';
 import { ListarAgendamentosQueryDto } from './dto/listar-agendamentos-query.dto';
 
@@ -46,5 +48,15 @@ export class AgendamentosController {
     @UsuarioAtual() usuario: UsuarioLogado,
   ) {
     return this.agendamentosService.detalhar(id, usuario);
+  }
+
+  @Papeis('cliente', 'admin')
+  @Patch(':id/status')
+  atualizarStatus(
+    @Param('id', ParseIntPipe) id: number,
+    @Body() dto: AtualizarStatusAgendamentoDto,
+    @UsuarioAtual() usuario: UsuarioLogado,
+  ) {
+    return this.agendamentosService.atualizarStatus(id, dto, usuario);
   }
 }

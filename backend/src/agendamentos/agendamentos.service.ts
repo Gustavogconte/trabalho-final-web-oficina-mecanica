@@ -1,13 +1,20 @@
 import { Injectable } from '@nestjs/common';
 import type { UsuarioLogado } from '../auth/usuario-atual.decorator';
 import { montarPagina } from '../comum/paginacao';
+import { Agendamento } from './agendamento.entity';
 import {
   AgendamentoAtivoException,
   AgendamentoNaoEncontradoException,
+  ConfirmacaoSomenteAdminException,
   DataNoPassadoException,
+  MecanicoInvalidoException,
+  MecanicoObrigatorioException,
+  OrdemServicoEmAndamentoException,
+  TransicaoInvalidaException,
   VeiculoNaoEncontradoException,
 } from './agendamentos.excecoes';
 import { AgendamentosRepository } from './agendamentos.repository';
+import { AtualizarStatusAgendamentoDto } from './dto/atualizar-status-agendamento.dto';
 import { CriarAgendamentoDto } from './dto/criar-agendamento.dto';
 import { ListarAgendamentosQueryDto } from './dto/listar-agendamentos-query.dto';
 
@@ -80,5 +87,86 @@ export class AgendamentosService {
       throw new AgendamentoNaoEncontradoException();
     }
     return agendamento;
+  }
+
+  // RF4: o admin confirma ou cancela; o cliente cancela o próprio pedido
+  async atualizarStatus(
+    id: number,
+    dto: AtualizarStatusAgendamentoDto,
+    usuario: UsuarioLogado,
+  ) {
+    // passa pela mesma checagem de dono do detalhe: de outro cliente é 404
+    const agendamento = await this.detalhar(id, usuario);
+
+    if (dto.status === 'confirmado') {
+      await this.confirmar(agendamento, dto, usuario);
+    } else {
+      await this.cancelar(agendamento, dto, usuario);
+    }
+
+    return this.detalhar(id, usuario);
+  }
+
+  private async confirmar(
+    agendamento: Agendamento,
+    dto: AtualizarStatusAgendamentoDto,
+    usuario: UsuarioLogado,
+  ) {
+    if (usuario.papel !== 'admin') {
+      throw new ConfirmacaoSomenteAdminException();
+    }
+    if (agendamento.status !== 'solicitado') {
+      throw new TransicaoInvalidaException(agendamento.status, 'confirmar');
+    }
+    if (!dto.mecanicoId) {
+      throw new MecanicoObrigatorioException();
+    }
+
+    const mecanico = await this.agendamentosRepository.buscarMecanico(
+      dto.mecanicoId,
+    );
+    if (!mecanico) {
+      throw new MecanicoInvalidoException();
+    }
+
+    await this.agendamentosRepository.confirmar(
+      agendamento,
+      mecanico.id,
+      dto.observacao,
+    );
+  }
+
+  // cliente: só enquanto está solicitado.
+  // admin: solicitado, ou confirmado com a OS ainda aberta (a OS é cancelada junto)
+  private async cancelar(
+    agendamento: Agendamento,
+    dto: AtualizarStatusAgendamentoDto,
+    usuario: UsuarioLogado,
+  ) {
+    const admin = usuario.papel === 'admin';
+
+    if (agendamento.status === 'solicitado') {
+      // a observação é do administrador: a enviada pelo cliente não é gravada
+      await this.agendamentosRepository.cancelar(
+        agendamento.id,
+        admin ? dto.observacao : undefined,
+      );
+      return;
+    }
+
+    if (agendamento.status !== 'confirmado' || !admin) {
+      throw new TransicaoInvalidaException(agendamento.status, 'cancelar');
+    }
+
+    const { ordemServico } = agendamento;
+    if (!ordemServico || ordemServico.status !== 'aberta') {
+      throw new OrdemServicoEmAndamentoException();
+    }
+
+    await this.agendamentosRepository.cancelarComOrdemServico(
+      agendamento.id,
+      ordemServico.id,
+      dto.observacao,
+    );
   }
 }
