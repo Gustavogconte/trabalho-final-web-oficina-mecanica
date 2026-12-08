@@ -10,6 +10,10 @@ export class UsuariosService {
     return this.usuariosRepository.buscarPorEmail(email);
   }
 
+  buscarPorEmailComSenha(email: string) {
+    return this.usuariosRepository.buscarPorEmailComSenha(email);
+  }
+
   criar(dados: Partial<Usuario>) {
     return this.usuariosRepository.criar(dados);
   }

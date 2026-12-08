@@ -1,12 +1,20 @@
 import { Injectable } from '@nestjs/common';
+import { JwtService } from '@nestjs/jwt';
 import * as bcrypt from 'bcrypt';
 import { UsuariosService } from '../usuarios/usuarios.service';
-import { EmailJaCadastradoException } from './auth.excecoes';
+import {
+  CredenciaisInvalidasException,
+  EmailJaCadastradoException,
+} from './auth.excecoes';
 import { CadastroDto } from './dto/cadastro.dto';
+import { LoginDto } from './dto/login.dto';
 
 @Injectable()
 export class AuthService {
-  constructor(private readonly usuariosService: UsuariosService) {}
+  constructor(
+    private readonly usuariosService: UsuariosService,
+    private readonly jwtService: JwtService,
+  ) {}
 
   async cadastrar(dto: CadastroDto) {
     const email = dto.email.toLowerCase();
@@ -28,5 +36,36 @@ export class AuthService {
       telefone: dto.telefone || null,
       papel: 'cliente',
     });
+  }
+
+  async login(dto: LoginDto) {
+    const usuario = await this.usuariosService.buscarPorEmailComSenha(
+      dto.email.toLowerCase(),
+    );
+    if (!usuario) {
+      throw new CredenciaisInvalidasException();
+    }
+
+    const senhaCorreta = await bcrypt.compare(dto.senha, usuario.senha);
+    if (!senhaCorreta) {
+      throw new CredenciaisInvalidasException();
+    }
+
+    // payload mínimo: só o que os guards precisam para saber quem é e o que pode
+    const token = await this.jwtService.signAsync({
+      sub: usuario.id,
+      email: usuario.email,
+      papel: usuario.papel,
+    });
+
+    return {
+      token,
+      usuario: {
+        id: usuario.id,
+        nome: usuario.nome,
+        email: usuario.email,
+        papel: usuario.papel,
+      },
+    };
   }
 }

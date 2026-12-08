@@ -14,6 +14,14 @@ export class UsuariosRepository {
     return this.repositorio.findOneBy({ email });
   }
 
+  // a senha tem select: false, então o login precisa pedir a coluna de forma explícita
+  buscarPorEmailComSenha(email: string) {
+    return this.repositorio.findOne({
+      where: { email },
+      select: { id: true, nome: true, email: true, papel: true, senha: true },
+    });
+  }
+
   async criar(dados: Partial<Usuario>) {
     const usuario = await this.repositorio.save(this.repositorio.create(dados));
     // busca de novo: como a senha tem select: false, ela não volta na consulta
