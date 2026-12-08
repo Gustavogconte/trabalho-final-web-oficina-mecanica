@@ -3,6 +3,7 @@ import type { UseFormRegisterReturn } from "react-hook-form"
 import type {
   AgendamentoLista,
   FiltrosAgendamentos,
+  PessoaResumo,
   StatusAgendamento,
   VeiculoResumo,
 } from "@/lib/schemas/agendamentos"
@@ -90,4 +91,29 @@ export interface PaginacaoProps {
 export interface ErroAgendamentosProps {
   erro: Error & { digest?: string }
   reset: () => void
+}
+
+export interface DetalheAgendamentoScreenProps {
+  /** Segmento [id] da rota, ainda sem validar. */
+  id: string
+  /** Resultado da última ação, vindo de ?aviso= (solicitado, confirmado ou cancelado). */
+  aviso?: string
+}
+
+export interface AvisoAgendamentoProps {
+  aviso?: string
+  status: StatusAgendamento
+}
+
+export interface ConfirmarAgendamentoFormProps {
+  id: number
+  mecanicos: PessoaResumo[]
+}
+
+export interface CancelarAgendamentoFormProps {
+  id: number
+  /** Só o admin escreve observação; a do cliente a API não grava. */
+  comObservacao: boolean
+  /** Texto extra antes do botão, por exemplo avisando que a OS também será cancelada. */
+  aviso?: string
 }
