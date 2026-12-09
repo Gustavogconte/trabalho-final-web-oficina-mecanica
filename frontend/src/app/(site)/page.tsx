@@ -18,7 +18,7 @@ const perfis = [
 
 export default function HomePage() {
   return (
-    <main className="flex flex-1 flex-col items-center px-4 py-16 sm:px-6 sm:py-24">
+    <div className="flex flex-1 flex-col items-center px-4 py-16 sm:px-6 sm:py-24">
       <section className="w-full max-w-4xl text-center">
         <p className="text-sm font-medium uppercase tracking-widest text-zinc-500">
           Sistema de Gestão
@@ -46,6 +46,6 @@ export default function HomePage() {
           </article>
         ))}
       </section>
-    </main>
+    </div>
   )
 }
