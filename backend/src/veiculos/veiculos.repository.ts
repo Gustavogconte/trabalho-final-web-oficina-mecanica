@@ -1,6 +1,14 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Like, Repository } from 'typeorm';
+import { In, Like, Repository } from 'typeorm';
+import {
+  Agendamento,
+  StatusAgendamento,
+} from '../agendamentos/agendamento.entity';
+import {
+  OrdemServico,
+  StatusOrdemServico,
+} from '../ordens-servico/ordem-servico.entity';
 import { ListarVeiculosQueryDto } from './dto/listar-veiculos-query.dto';
 import { Veiculo } from './veiculo.entity';
 
@@ -9,7 +17,20 @@ export class VeiculosRepository {
   constructor(
     @InjectRepository(Veiculo)
     private readonly repositorio: Repository<Veiculo>,
+    // agendamentos e OS são de outros assuntos: aqui eles só são lidos
+    @InjectRepository(Agendamento)
+    private readonly agendamentos: Repository<Agendamento>,
+    @InjectRepository(OrdemServico)
+    private readonly ordensServico: Repository<OrdemServico>,
   ) {}
+
+  // os removidos ficam de fora, porque o findOne ignora quem tem removidoEm
+  buscarPorId(id: number) {
+    return this.repositorio.findOne({
+      where: { id },
+      relations: { cliente: true },
+    });
+  }
 
   // withDeleted inclui os removidos, porque a placa continua ocupada depois do soft delete
   buscarPorPlacaInclusiveRemovidos(placa: string) {
@@ -18,6 +39,25 @@ export class VeiculosRepository {
 
   criar(dados: Partial<Veiculo>) {
     return this.repositorio.save(this.repositorio.create(dados));
+  }
+
+  // o merge copia para o veículo só os campos que vieram no PATCH
+  async atualizar(veiculo: Veiculo, dados: Partial<Veiculo>) {
+    await this.repositorio.save(this.repositorio.merge(veiculo, dados));
+    return this.buscarPorId(veiculo.id);
+  }
+
+  // soft delete: preenche removidoEm e mantém a linha para o histórico
+  async remover(id: number) {
+    await this.repositorio.softDelete(id);
+  }
+
+  contarAgendamentos(veiculoId: number, status: StatusAgendamento[]) {
+    return this.agendamentos.countBy({ veiculoId, status: In(status) });
+  }
+
+  contarOrdensServico(veiculoId: number, status: StatusOrdemServico[]) {
+    return this.ordensServico.countBy({ veiculoId, status: In(status) });
   }
 
   // clienteId undefined não filtra: é o caso do admin, que vê todos

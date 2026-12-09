@@ -1,10 +1,22 @@
-import { Body, Controller, Get, Post, Query } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  HttpCode,
+  Param,
+  ParseIntPipe,
+  Patch,
+  Post,
+  Query,
+} from '@nestjs/common';
 import { Papeis } from '../auth/papeis.decorator';
 // UsuarioLogado é só um tipo: com emitDecoratorMetadata ele precisa vir com "type"
 import {
   UsuarioAtual,
   type UsuarioLogado,
 } from '../auth/usuario-atual.decorator';
+import { AtualizarVeiculoDto } from './dto/atualizar-veiculo.dto';
 import { CriarVeiculoDto } from './dto/criar-veiculo.dto';
 import { ListarVeiculosQueryDto } from './dto/listar-veiculos-query.dto';
 import { VeiculosService } from './veiculos.service';
@@ -27,5 +39,35 @@ export class VeiculosController {
   @Post()
   criar(@UsuarioAtual() usuario: UsuarioLogado, @Body() dto: CriarVeiculoDto) {
     return this.veiculosService.criar(usuario, dto);
+  }
+
+  @Papeis('cliente', 'admin')
+  @Get(':id')
+  buscar(
+    @Param('id', ParseIntPipe) id: number,
+    @UsuarioAtual() usuario: UsuarioLogado,
+  ) {
+    return this.veiculosService.buscar(id, usuario);
+  }
+
+  // editar e remover são só do dono, por isso o admin fica de fora
+  @Papeis('cliente')
+  @Patch(':id')
+  atualizar(
+    @Param('id', ParseIntPipe) id: number,
+    @UsuarioAtual() usuario: UsuarioLogado,
+    @Body() dto: AtualizarVeiculoDto,
+  ) {
+    return this.veiculosService.atualizar(id, usuario, dto);
+  }
+
+  @Papeis('cliente')
+  @Delete(':id')
+  @HttpCode(204)
+  remover(
+    @Param('id', ParseIntPipe) id: number,
+    @UsuarioAtual() usuario: UsuarioLogado,
+  ) {
+    return this.veiculosService.remover(id, usuario);
   }
 }
