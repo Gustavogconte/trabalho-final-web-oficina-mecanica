@@ -71,7 +71,7 @@ export default function Hero() {
         <div className="relative motion-safe:animate-subir motion-safe:[animation-delay:250ms]">
           <div aria-hidden="true" className="absolute inset-x-8 bottom-6 h-24 rounded-full bg-marca-500/30 blur-3xl" />
           <figure className="relative aspect-[4/3] overflow-hidden rounded-[2rem] border border-white/15 bg-asfalto-900 shadow-2xl shadow-black/40">
-            <Image src="/veiculos/chevrolet-opala-ss-1978.jpg" alt="Chevrolet Opala SS 1978, clássico brasileiro em tom laranja" fill priority sizes="(max-width: 1024px) 100vw, 48vw" className="object-cover" />
+            <Image src="/images/opala-ss-1978.jpg" alt="Chevrolet Opala SS 1978, clássico brasileiro em tom laranja" fill priority sizes="(max-width: 1024px) 100vw, 48vw" className="object-cover" />
             <div aria-hidden="true" className="absolute inset-0 bg-linear-to-t from-asfalto-950/85 via-transparent to-black/10" />
             <figcaption className="absolute inset-x-0 bottom-0 p-5 text-xs text-white/90 sm:p-6">
               Clássico brasileiro, cuidado em cada detalhe.
