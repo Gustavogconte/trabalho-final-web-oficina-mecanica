@@ -18,7 +18,12 @@ async function capturarErro(promessa: Promise<unknown>) {
   try {
     await promessa;
   } catch (erro) {
-    return erro as HttpException;
+    if (erro instanceof HttpException) {
+      return erro;
+    }
+    throw new Error(
+      `a promessa deveria falhar com HttpException, mas falhou com: ${String(erro)}`,
+    );
   }
   throw new Error('a promessa deveria ter falhado');
 }
@@ -36,36 +41,48 @@ describe('AuthService', () => {
   // a "tabela" de usuários do repositório falso
   let usuarios: Usuario[];
   let hashSenhaCorreta: string;
+  let repositorioFalso: ReturnType<typeof criarRepositorioFalso>;
 
   // repositório do TypeORM falso: guarda tudo em memória, sem banco
-  const repositorioFalso = {
-    findOneBy: jest.fn((where: { id?: number; email?: string }) => {
-      const usuario = usuarios.find(
-        (u) =>
-          (where.id === undefined || u.id === where.id) &&
-          (where.email === undefined || u.email === where.email),
-      );
-      return Promise.resolve(usuario ? semSenha(usuario) : null);
-    }),
-    // é a busca do login, que pede a senha de forma explícita
-    findOne: jest.fn((opcoes: { where: { email: string } }) => {
-      const usuario = usuarios.find((u) => u.email === opcoes.where.email);
-      return Promise.resolve(usuario ? { ...usuario } : null);
-    }),
-    findOneByOrFail: jest.fn((where: { id: number }) => {
-      const usuario = usuarios.find((u) => u.id === where.id);
-      return usuario
-        ? Promise.resolve(semSenha(usuario))
-        : Promise.reject(new Error('usuário não encontrado'));
-    }),
-    create: jest.fn((dados: Partial<Usuario>) => ({ ...dados }) as Usuario),
-    save: jest.fn((usuario: Usuario) => {
-      const gravado = { ...usuario, id: usuarios.length + 1 };
-      usuarios.push(gravado);
-      return Promise.resolve({ ...gravado });
-    }),
-  };
-
+  function criarRepositorioFalso() {
+    return {
+      findOneBy: jest.fn((where: { id?: number; email?: string }) => {
+        const usuario = usuarios.find(
+          (u) =>
+            (where.id === undefined || u.id === where.id) &&
+            (where.email === undefined || u.email === where.email),
+        );
+        return Promise.resolve(usuario ? semSenha(usuario) : null);
+      }),
+      // só devolve a senha quando a consulta a seleciona explicitamente
+      findOne: jest.fn(
+        (opcoes: {
+          where: { email: string };
+          select?: { senha?: boolean };
+        }) => {
+          const usuario = usuarios.find((u) => u.email === opcoes.where.email);
+          if (!usuario) {
+            return Promise.resolve(null);
+          }
+          return Promise.resolve(
+            opcoes.select?.senha ? { ...usuario } : semSenha(usuario),
+          );
+        },
+      ),
+      findOneByOrFail: jest.fn((where: { id: number }) => {
+        const usuario = usuarios.find((u) => u.id === where.id);
+        return usuario
+          ? Promise.resolve(semSenha(usuario))
+          : Promise.reject(new Error('usuário não encontrado'));
+      }),
+      create: jest.fn((dados: Partial<Usuario>) => ({ ...dados }) as Usuario),
+      save: jest.fn((usuario: Usuario) => {
+        const gravado = { ...usuario, id: usuarios.length + 1 };
+        usuarios.push(gravado);
+        return Promise.resolve({ ...gravado });
+      }),
+    };
+  }
   const cadastro: CadastroDto = {
     nome: 'Ana Souza',
     email: 'Ana.Souza@Email.com',
@@ -90,6 +107,7 @@ describe('AuthService', () => {
 
   beforeEach(async () => {
     usuarios = [];
+    repositorioFalso = criarRepositorioFalso();
     jest.clearAllMocks();
 
     const modulo = await Test.createTestingModule({
