@@ -1,5 +1,6 @@
 import { type FiltrosVeiculos, filtrosVeiculosSchema } from "@/lib/schemas/veiculos"
 import { exigirUsuario } from "@/lib/sessao"
+import AvisoVeiculo from "../components/AvisoVeiculo"
 import BuscaVeiculos from "../components/BuscaVeiculos"
 import CabecalhoPagina from "../components/CabecalhoPagina"
 import CartaoVeiculo from "../components/CartaoVeiculo"
@@ -53,6 +54,8 @@ export default async function VeiculosScreen({ parametros }: VeiculosScreenProps
   const admin = usuario.papel === "admin"
   const filtros = filtrosVeiculosSchema.parse(parametros)
   const { itens, meta } = await listarVeiculos(filtros)
+  // depois de remover um veículo, a action volta para cá com ?aviso=removido
+  const aviso = typeof parametros.aviso === "string" ? parametros.aviso : undefined
 
   return (
     <div className="mx-auto w-full max-w-4xl px-4 py-8 sm:px-6 sm:py-10">
@@ -65,6 +68,8 @@ export default async function VeiculosScreen({ parametros }: VeiculosScreenProps
         }
         acao={admin ? null : <LinkBotao href="/veiculos/novo">Cadastrar veículo</LinkBotao>}
       />
+
+      <AvisoVeiculo aviso={aviso} />
 
       {/* a key recria o campo quando a busca da URL muda por um link, como o Limpar */}
       <BuscaVeiculos key={filtros.busca ?? ""} busca={filtros.busca} />

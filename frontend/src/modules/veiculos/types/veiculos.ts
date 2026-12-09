@@ -1,5 +1,6 @@
 import type { ReactNode } from "react"
-import type { Veiculo } from "@/lib/schemas/veiculos"
+import type { EstadoAcao } from "@/lib/acoes"
+import type { Veiculo, VeiculoForm } from "@/lib/schemas/veiculos"
 
 // os tipos dos dados vêm dos schemas, assim o TypeScript e o Zod nunca discordam
 export type { FiltrosVeiculos, OrdemHistorico, Veiculo, VeiculoForm } from "@/lib/schemas/veiculos"
@@ -46,4 +47,30 @@ export interface PaginacaoVeiculosProps {
 export interface ErroVeiculosProps {
   erro: Error & { digest?: string }
   reset: () => void
+}
+
+export interface DetalheVeiculoScreenProps {
+  /** Vem da URL como texto. */
+  id: string
+  /** Resultado da última ação: cadastrado ou editado. */
+  aviso?: string
+}
+
+export interface FormularioVeiculoProps {
+  /** Cadastrar ou editar: a tela escolhe a Server Action. */
+  acao: (estado: EstadoAcao, dados: VeiculoForm) => Promise<EstadoAcao>
+  valoresIniciais?: VeiculoForm
+  rotuloBotao: string
+  rotuloEnviando: string
+  voltarPara: string
+}
+
+export interface RemoverVeiculoProps {
+  acao: () => Promise<EstadoAcao>
+}
+
+export interface AvisoVeiculoProps {
+  aviso?: string
+  /** Para o link de pedir agendamento depois do cadastro. */
+  idVeiculo?: number
 }

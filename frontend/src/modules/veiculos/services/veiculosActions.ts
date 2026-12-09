@@ -42,16 +42,17 @@ export async function cadastrarVeiculo(_estado: EstadoAcao, dados: VeiculoForm):
   redirect(`/veiculos/${id}?aviso=cadastrado`)
 }
 
-/** RF2: o dono edita marca, modelo, placa ou ano. */
+/** RF2: o dono edita marca, modelo, placa ou ano. A tela prende o id com bind. */
 export async function editarVeiculo(
+  idVeiculo: number,
   _estado: EstadoAcao,
-  entrada: { id: number; dados: VeiculoForm }
+  dados: VeiculoForm
 ): Promise<EstadoAcao> {
-  const id = idVeiculoSchema.safeParse(entrada?.id)
+  const id = idVeiculoSchema.safeParse(idVeiculo)
   if (!id.success) {
     return ID_INVALIDO
   }
-  const validacao = veiculoFormSchema.safeParse(entrada?.dados)
+  const validacao = veiculoFormSchema.safeParse(dados)
   if (!validacao.success) {
     return falhaDeValidacao(validacao.error)
   }
@@ -65,8 +66,11 @@ export async function editarVeiculo(
   redirect(`/veiculos/${id.data}?aviso=editado`)
 }
 
-/** RF2: o dono remove o veículo. A API recusa (409) se houver atendimento em andamento. */
-export async function removerVeiculo(_estado: EstadoAcao, idVeiculo: number): Promise<EstadoAcao> {
+/**
+ * RF2: o dono remove o veículo. A API recusa (409) se houver atendimento em andamento.
+ * A tela prende o id com bind; o estado anterior que o useActionState manda não é usado.
+ */
+export async function removerVeiculo(idVeiculo: number): Promise<EstadoAcao> {
   const id = idVeiculoSchema.safeParse(idVeiculo)
   if (!id.success) {
     return ID_INVALIDO
