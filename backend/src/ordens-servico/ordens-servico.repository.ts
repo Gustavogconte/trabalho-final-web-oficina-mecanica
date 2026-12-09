@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { DataSource, FindOptionsWhere, Repository } from 'typeorm';
+import { DataSource, FindOptionsWhere, In, Repository } from 'typeorm';
 import {
   Agendamento,
   StatusAgendamento,
@@ -74,19 +74,22 @@ export class OrdensServicoRepository {
   registrarDiagnostico(
     ordemServicoId: number,
     dados: Partial<Diagnostico>,
-    novoStatus?: StatusOrdemServico,
+    novoStatus: StatusOrdemServico,
   ) {
     return this.dataSource.transaction(async (manager) => {
+      const atualizacao = await manager
+        .withRepository(this.repositorio)
+        .update(
+          { id: ordemServicoId, status: In(['aberta', 'em_diagnostico']) },
+          { status: novoStatus },
+        );
+      if (!atualizacao.affected) {
+        return null;
+      }
       const diagnosticos = manager.withRepository(this.diagnosticos);
-      const diagnostico = await diagnosticos.save(
+      return diagnosticos.save(
         diagnosticos.create({ ...dados, ordemServicoId }),
       );
-      if (novoStatus) {
-        await manager
-          .withRepository(this.repositorio)
-          .update(ordemServicoId, { status: novoStatus });
-      }
-      return diagnostico;
     });
   }
 
@@ -95,14 +98,21 @@ export class OrdensServicoRepository {
     ordem: OrdemServico,
     dados: Partial<OrdemServico>,
     statusAgendamento?: StatusAgendamento,
+    statusEsperados: StatusOrdemServico[] = [ordem.status],
   ) {
     return this.dataSource.transaction(async (manager) => {
-      await manager.withRepository(this.repositorio).update(ordem.id, dados);
+      const atualizacao = await manager
+        .withRepository(this.repositorio)
+        .update({ id: ordem.id, status: In(statusEsperados) }, dados);
+      if (!atualizacao.affected) {
+        return false;
+      }
       if (statusAgendamento) {
         await manager
           .withRepository(this.agendamentos)
           .update(ordem.agendamentoId, { status: statusAgendamento });
       }
+      return true;
     });
   }
 }
