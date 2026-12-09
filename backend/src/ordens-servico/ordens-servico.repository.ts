@@ -1,8 +1,9 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { FindOptionsWhere, Repository } from 'typeorm';
+import { DataSource, FindOptionsWhere, Repository } from 'typeorm';
+import { Diagnostico } from './diagnostico.entity';
 import { ListarOrdensServicoQueryDto } from './dto/listar-ordens-servico-query.dto';
-import { OrdemServico } from './ordem-servico.entity';
+import { OrdemServico, StatusOrdemServico } from './ordem-servico.entity';
 
 // quem filtra a lista: o mecânico pelas OS dele, o cliente pelos veículos dele
 export type FiltroOrdensServico = { mecanicoId?: number; clienteId?: number };
@@ -12,6 +13,9 @@ export class OrdensServicoRepository {
   constructor(
     @InjectRepository(OrdemServico)
     private readonly repositorio: Repository<OrdemServico>,
+    @InjectRepository(Diagnostico)
+    private readonly diagnosticos: Repository<Diagnostico>,
+    private readonly dataSource: DataSource,
   ) {}
 
   // withDeleted mantém o veículo removido na OS, porque ela faz parte do histórico
@@ -56,6 +60,26 @@ export class OrdensServicoRepository {
       order: { id: 'DESC' },
       skip: (query.pagina - 1) * query.limite,
       take: query.limite,
+    });
+  }
+
+  // o diagnóstico e a mudança de status da OS entram juntos, ou nenhum dos dois
+  registrarDiagnostico(
+    ordemServicoId: number,
+    dados: Partial<Diagnostico>,
+    novoStatus?: StatusOrdemServico,
+  ) {
+    return this.dataSource.transaction(async (manager) => {
+      const diagnosticos = manager.withRepository(this.diagnosticos);
+      const diagnostico = await diagnosticos.save(
+        diagnosticos.create({ ...dados, ordemServicoId }),
+      );
+      if (novoStatus) {
+        await manager
+          .withRepository(this.repositorio)
+          .update(ordemServicoId, { status: novoStatus });
+      }
+      return diagnostico;
     });
   }
 }

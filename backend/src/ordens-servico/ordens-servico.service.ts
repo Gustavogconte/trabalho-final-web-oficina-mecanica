@@ -1,9 +1,13 @@
 import { Injectable } from '@nestjs/common';
 import type { UsuarioLogado } from '../auth/usuario-atual.decorator';
 import { montarPagina } from '../comum/paginacao';
+import { CriarDiagnosticoDto } from './dto/criar-diagnostico.dto';
 import { ListarOrdensServicoQueryDto } from './dto/listar-ordens-servico-query.dto';
 import { OrdemServico } from './ordem-servico.entity';
-import { OrdemServicoNaoEncontradaException } from './ordens-servico.excecoes';
+import {
+  DiagnosticoForaDeHoraException,
+  OrdemServicoNaoEncontradaException,
+} from './ordens-servico.excecoes';
 import {
   FiltroOrdensServico,
   OrdensServicoRepository,
@@ -43,6 +47,26 @@ export class OrdensServicoService {
   async buscar(id: number, usuario: UsuarioLogado) {
     const ordem = await this.buscarComAcesso(id, usuario);
     return resumirMecanico(ordem);
+  }
+
+  // RF5: só o mecânico responsável registra, e só antes do orçamento
+  async registrarDiagnostico(
+    id: number,
+    usuario: UsuarioLogado,
+    dto: CriarDiagnosticoDto,
+  ) {
+    const ordem = await this.buscarComAcesso(id, usuario);
+    if (ordem.status !== 'aberta' && ordem.status !== 'em_diagnostico') {
+      throw new DiagnosticoForaDeHoraException();
+    }
+
+    // o primeiro diagnóstico tira a OS de aberta e coloca em diagnóstico
+    const novoStatus = ordem.status === 'aberta' ? 'em_diagnostico' : undefined;
+    return this.ordensServicoRepository.registrarDiagnostico(
+      ordem.id,
+      dto,
+      novoStatus,
+    );
   }
 
   // o mecânico responsável, o dono do veículo e o admin podem ver;
