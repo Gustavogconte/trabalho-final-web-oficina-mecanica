@@ -8,6 +8,7 @@ import { AuthModule } from './auth/auth.module';
 import { PapeisGuard } from './auth/papeis.guard';
 import { LoggerMiddleware } from './comum/logger.middleware';
 import { UsuariosModule } from './usuarios/usuarios.module';
+import { VeiculosModule } from './veiculos/veiculos.module';
 
 @Module({
   imports: [
@@ -30,6 +31,7 @@ import { UsuariosModule } from './usuarios/usuarios.module';
       errorMessage: 'Muitas requisições. Tente de novo daqui a pouco.',
     }),
     UsuariosModule,
+    VeiculosModule,
     AuthModule,
   ],
   // guards globais: rodam antes de toda rota, na ordem desta lista
