@@ -21,6 +21,19 @@ export class OrcamentoForaDeHoraException extends ConflictException {
   }
 }
 
+export class OrcamentoJaRespondidoException extends ConflictException {
+  constructor() {
+    super('Este orçamento já foi respondido');
+  }
+}
+
+// a OS pode ter sido cancelada pelo admin enquanto o orçamento esperava a resposta
+export class OrdemServicoNaoAguardaAprovacaoException extends ConflictException {
+  constructor() {
+    super('A ordem de serviço deste orçamento não está aguardando aprovação');
+  }
+}
+
 export class DiagnosticoObrigatorioException extends ConflictException {
   constructor() {
     super('O orçamento exige ao menos um diagnóstico registrado');

@@ -4,11 +4,14 @@ import { montarPagina } from '../comum/paginacao';
 import { OrdemServicoNaoEncontradaException } from '../ordens-servico/ordens-servico.excecoes';
 import { CriarOrcamentoDto } from './dto/criar-orcamento.dto';
 import { ListarOrcamentosQueryDto } from './dto/listar-orcamentos-query.dto';
+import { ResponderOrcamentoDto } from './dto/responder-orcamento.dto';
 import {
   DiagnosticoObrigatorioException,
   OrcamentoForaDeHoraException,
   OrcamentoJaCadastradoException,
+  OrcamentoJaRespondidoException,
   OrcamentoNaoEncontradoException,
+  OrdemServicoNaoAguardaAprovacaoException,
 } from './orcamentos.excecoes';
 import {
   FiltroOrcamentos,
@@ -93,5 +96,32 @@ export class OrcamentosService {
       throw new OrcamentoNaoEncontradoException();
     }
     return orcamento;
+  }
+
+  // RF7: só o dono do veículo responde, e uma única vez
+  async responder(
+    id: number,
+    usuario: UsuarioLogado,
+    dto: ResponderOrcamentoDto,
+  ) {
+    const orcamento = await this.buscar(id, usuario);
+    if (orcamento.status !== 'pendente') {
+      throw new OrcamentoJaRespondidoException();
+    }
+    if (orcamento.ordemServico.status !== 'aguardando_aprovacao') {
+      throw new OrdemServicoNaoAguardaAprovacaoException();
+    }
+
+    const dados = { status: dto.decisao, respondidoEm: new Date() };
+    // aprovado libera a execução; rejeitado cancela a OS e o agendamento
+    if (dto.decisao === 'aprovado') {
+      return this.orcamentosRepository.responder(orcamento, dados, 'aprovada');
+    }
+    return this.orcamentosRepository.responder(
+      orcamento,
+      dados,
+      'cancelada',
+      'cancelado',
+    );
   }
 }

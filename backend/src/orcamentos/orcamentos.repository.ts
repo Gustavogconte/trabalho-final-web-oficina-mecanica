@@ -2,6 +2,10 @@ import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { DataSource, DeepPartial, FindOptionsWhere, Repository } from 'typeorm';
 import {
+  Agendamento,
+  StatusAgendamento,
+} from '../agendamentos/agendamento.entity';
+import {
   OrdemServico,
   StatusOrdemServico,
 } from '../ordens-servico/ordem-servico.entity';
@@ -19,6 +23,9 @@ export class OrcamentosRepository {
     // a OS é de outro assunto: aqui ela é lida e acompanha o orçamento
     @InjectRepository(OrdemServico)
     private readonly ordensServico: Repository<OrdemServico>,
+    // o agendamento é cancelado junto quando o cliente rejeita o orçamento
+    @InjectRepository(Agendamento)
+    private readonly agendamentos: Repository<Agendamento>,
     private readonly dataSource: DataSource,
   ) {}
 
@@ -77,6 +84,31 @@ export class OrcamentosRepository {
         .withRepository(this.ordensServico)
         .update(novo.ordemServicoId, { status: statusOrdemServico });
       return novo;
+    });
+    return this.buscarPorId(orcamento.id);
+  }
+
+  // a resposta, o novo status da OS e o do agendamento mudam juntos, ou nada muda
+  async responder(
+    orcamento: Orcamento,
+    dados: Partial<Orcamento>,
+    statusOrdemServico: StatusOrdemServico,
+    statusAgendamento?: StatusAgendamento,
+  ) {
+    await this.dataSource.transaction(async (manager) => {
+      await manager
+        .withRepository(this.repositorio)
+        .update(orcamento.id, dados);
+      await manager
+        .withRepository(this.ordensServico)
+        .update(orcamento.ordemServicoId, { status: statusOrdemServico });
+      if (statusAgendamento) {
+        await manager
+          .withRepository(this.agendamentos)
+          .update(orcamento.ordemServico.agendamentoId, {
+            status: statusAgendamento,
+          });
+      }
     });
     return this.buscarPorId(orcamento.id);
   }

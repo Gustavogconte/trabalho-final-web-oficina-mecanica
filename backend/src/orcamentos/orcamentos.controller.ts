@@ -4,6 +4,7 @@ import {
   Get,
   Param,
   ParseIntPipe,
+  Patch,
   Post,
   Query,
 } from '@nestjs/common';
@@ -15,6 +16,7 @@ import {
 } from '../auth/usuario-atual.decorator';
 import { CriarOrcamentoDto } from './dto/criar-orcamento.dto';
 import { ListarOrcamentosQueryDto } from './dto/listar-orcamentos-query.dto';
+import { ResponderOrcamentoDto } from './dto/responder-orcamento.dto';
 import { OrcamentosService } from './orcamentos.service';
 
 @Controller('orcamentos')
@@ -46,5 +48,16 @@ export class OrcamentosController {
     @UsuarioAtual() usuario: UsuarioLogado,
   ) {
     return this.orcamentosService.buscar(id, usuario);
+  }
+
+  // o service confere se quem responde é o dono do veículo
+  @Papeis('cliente')
+  @Patch(':id/resposta')
+  responder(
+    @Param('id', ParseIntPipe) id: number,
+    @UsuarioAtual() usuario: UsuarioLogado,
+    @Body() dto: ResponderOrcamentoDto,
+  ) {
+    return this.orcamentosService.responder(id, usuario, dto);
   }
 }
