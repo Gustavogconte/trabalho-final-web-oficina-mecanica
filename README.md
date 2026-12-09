@@ -148,6 +148,11 @@ Todas as respostas de sucesso vêm no formato `{ sucesso: true, dados }` e as de
 
 Os papéis, os dados de entrada, as validações e os códigos de erro de cada rota estão na seção 10 de [docs/arquitetura.md](docs/arquitetura.md).
 
+## Demonstração e testes da API
+
+- O passo a passo de RF1 a RF9, com os usuários e cenários do seed, está em [docs/roteiro-demonstracao.md](docs/roteiro-demonstracao.md).
+- A coleção Postman v2.1 para os fluxos e erros 400, 401, 403, 404 e 409 está em [docs/requisicoes/oficina.postman_collection.json](docs/requisicoes/oficina.postman_collection.json). Importe-a e execute as requisições na ordem após `npm run seed`; o seed apaga e recria o banco.
+
 ## Segurança
 
 - Senhas gravadas com bcrypt (custo 10) e nunca devolvidas pela API.
