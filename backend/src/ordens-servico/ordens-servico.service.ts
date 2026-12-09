@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { ForbiddenException, Injectable } from '@nestjs/common';
 import type { UsuarioLogado } from '../auth/usuario-atual.decorator';
 import { montarPagina } from '../comum/paginacao';
 import { Papel } from '../usuarios/usuario.entity';
@@ -83,6 +83,9 @@ export class OrdensServicoService {
     usuario: UsuarioLogado,
     dto: CriarDiagnosticoDto,
   ) {
+    if (usuario.papel !== 'mecanico') {
+      throw new ForbiddenException();
+    }
     const ordem = await this.buscarComAcesso(id, usuario);
     if (ordem.status !== 'aberta' && ordem.status !== 'em_diagnostico') {
       throw new DiagnosticoForaDeHoraException();
@@ -90,11 +93,15 @@ export class OrdensServicoService {
 
     // o primeiro diagnóstico tira a OS de aberta e coloca em diagnóstico
     const novoStatus = ordem.status === 'aberta' ? 'em_diagnostico' : undefined;
-    return this.ordensServicoRepository.registrarDiagnostico(
+    const diagnostico = await this.ordensServicoRepository.registrarDiagnostico(
       ordem.id,
       dto,
-      novoStatus,
+      novoStatus ?? ordem.status,
     );
+    if (!diagnostico) {
+      throw new DiagnosticoForaDeHoraException();
+    }
+    return diagnostico;
   }
 
   async mudarStatus(
@@ -102,8 +109,15 @@ export class OrdensServicoService {
     usuario: UsuarioLogado,
     dto: AtualizarStatusOrdemServicoDto,
   ) {
+    if (usuario.papel !== 'mecanico' && usuario.papel !== 'admin') {
+      throw new ForbiddenException();
+    }
     const ordem = await this.buscarComAcesso(id, usuario);
 
+    const origens = TRANSICOES[dto.status][usuario.papel] ?? [];
+    if (!origens.includes(ordem.status)) {
+      throw new TransicaoStatusInvalidaException(ordem.status, dto.status);
+    }
     // a execução só começa com o orçamento aprovado pelo cliente
     if (
       dto.status === 'em_execucao' &&
@@ -111,27 +125,37 @@ export class OrdensServicoService {
     ) {
       throw new OrcamentoNaoAprovadoException();
     }
-    const origens = TRANSICOES[dto.status][usuario.papel] ?? [];
-    if (!origens.includes(ordem.status)) {
-      throw new TransicaoStatusInvalidaException(ordem.status, dto.status);
-    }
     // concluir a OS conclui o agendamento; cancelar a OS cancela o agendamento
     if (dto.status === 'concluida') {
-      await this.ordensServicoRepository.mudarStatus(
+      const mudou = await this.ordensServicoRepository.mudarStatus(
         ordem,
         { status: 'concluida', concluidaEm: new Date() },
         'concluido',
+        origens,
       );
+      if (!mudou) {
+        throw new TransicaoStatusInvalidaException(ordem.status, dto.status);
+      }
     } else if (dto.status === 'cancelada') {
-      await this.ordensServicoRepository.mudarStatus(
+      const mudou = await this.ordensServicoRepository.mudarStatus(
         ordem,
         { status: 'cancelada' },
         'cancelado',
+        origens,
       );
+      if (!mudou) {
+        throw new TransicaoStatusInvalidaException(ordem.status, dto.status);
+      }
     } else {
-      await this.ordensServicoRepository.mudarStatus(ordem, {
-        status: dto.status,
-      });
+      const mudou = await this.ordensServicoRepository.mudarStatus(
+        ordem,
+        { status: dto.status },
+        undefined,
+        origens,
+      );
+      if (!mudou) {
+        throw new TransicaoStatusInvalidaException(ordem.status, dto.status);
+      }
     }
 
     return this.buscar(ordem.id, usuario);

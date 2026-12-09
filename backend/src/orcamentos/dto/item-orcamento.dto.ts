@@ -1,3 +1,4 @@
+import { Transform } from 'class-transformer';
 import {
   IsIn,
   IsInt,
@@ -9,11 +10,16 @@ import {
 } from 'class-validator';
 import { TIPOS_ITEM, type TipoItem } from '../item-orcamento.entity';
 
+function apararTexto(value: unknown): unknown {
+  return typeof value === 'string' ? value.trim() : value;
+}
+
 // o subtotal não vem no body: ele é calculado no servidor
 export class ItemOrcamentoDto {
   @IsIn(TIPOS_ITEM, { message: 'tipo deve ser peca ou servico' })
   tipo: TipoItem;
 
+  @Transform(({ value }) => apararTexto(value))
   @IsString({ message: 'descricao deve ser um texto' })
   @Length(2, 150, { message: 'descricao deve ter de 2 a 150 caracteres' })
   descricao: string;

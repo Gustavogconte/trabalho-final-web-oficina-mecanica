@@ -12,8 +12,13 @@ import {
 import { ListarOrcamentosQueryDto } from './dto/listar-orcamentos-query.dto';
 import { Orcamento } from './orcamento.entity';
 
+class FalhaAtualizacaoConcorrente extends Error {}
+
 // quem filtra a lista: o mecânico pelas OS dele, o cliente pelos veículos dele
-export type FiltroOrcamentos = { mecanicoId?: number; clienteId?: number };
+export type FiltroOrcamentos =
+  | { mecanicoId: number; clienteId?: never }
+  | { clienteId: number; mecanicoId?: never }
+  | Record<string, never>;
 
 @Injectable()
 export class OrcamentosRepository {
@@ -53,10 +58,10 @@ export class OrcamentosRepository {
     if (query.status) {
       where.status = query.status;
     }
-    if (filtro.mecanicoId) {
+    if ('mecanicoId' in filtro) {
       where.ordemServico = { mecanicoId: filtro.mecanicoId };
     }
-    if (filtro.clienteId) {
+    if ('clienteId' in filtro) {
       where.ordemServico = { veiculo: { clienteId: filtro.clienteId } };
     }
 
@@ -77,15 +82,21 @@ export class OrcamentosRepository {
     dados: DeepPartial<Orcamento>,
     statusOrdemServico: StatusOrdemServico,
   ) {
-    const orcamento = await this.dataSource.transaction(async (manager) => {
+    const id = await this.dataSource.transaction(async (manager) => {
+      const atualizacao = await manager
+        .withRepository(this.ordensServico)
+        .update(
+          { id: dados.ordemServicoId as number, status: 'em_diagnostico' },
+          { status: statusOrdemServico },
+        );
+      if (!atualizacao.affected) {
+        return null;
+      }
       const orcamentos = manager.withRepository(this.repositorio);
       const novo = await orcamentos.save(orcamentos.create(dados));
-      await manager
-        .withRepository(this.ordensServico)
-        .update(novo.ordemServicoId, { status: statusOrdemServico });
-      return novo;
+      return novo.id;
     });
-    return this.buscarPorId(orcamento.id);
+    return id === null ? null : this.buscarPorId(id);
   }
 
   // a resposta, o novo status da OS e o do agendamento mudam juntos, ou nada muda
@@ -95,21 +106,39 @@ export class OrcamentosRepository {
     statusOrdemServico: StatusOrdemServico,
     statusAgendamento?: StatusAgendamento,
   ) {
-    await this.dataSource.transaction(async (manager) => {
-      await manager
-        .withRepository(this.repositorio)
-        .update(orcamento.id, dados);
-      await manager
-        .withRepository(this.ordensServico)
-        .update(orcamento.ordemServicoId, { status: statusOrdemServico });
-      if (statusAgendamento) {
-        await manager
-          .withRepository(this.agendamentos)
-          .update(orcamento.ordemServico.agendamentoId, {
-            status: statusAgendamento,
-          });
+    let respondido: boolean;
+    try {
+      respondido = await this.dataSource.transaction(async (manager) => {
+        const atualizacaoOrcamento = await manager
+          .withRepository(this.repositorio)
+          .update({ id: orcamento.id, status: 'pendente' }, dados);
+        if (!atualizacaoOrcamento.affected) {
+          return false;
+        }
+        const atualizacaoOrdem = await manager
+          .withRepository(this.ordensServico)
+          .update(
+            { id: orcamento.ordemServicoId, status: 'aguardando_aprovacao' },
+            { status: statusOrdemServico },
+          );
+        if (!atualizacaoOrdem.affected) {
+          throw new FalhaAtualizacaoConcorrente();
+        }
+        if (statusAgendamento) {
+          await manager
+            .withRepository(this.agendamentos)
+            .update(orcamento.ordemServico.agendamentoId, {
+              status: statusAgendamento,
+            });
+        }
+        return true;
+      });
+    } catch (erro) {
+      if (!(erro instanceof FalhaAtualizacaoConcorrente)) {
+        throw erro;
       }
-    });
-    return this.buscarPorId(orcamento.id);
+      respondido = false;
+    }
+    return respondido ? this.buscarPorId(orcamento.id) : false;
   }
 }

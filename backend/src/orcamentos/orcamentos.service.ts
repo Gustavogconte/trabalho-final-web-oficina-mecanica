@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { ForbiddenException, Injectable } from '@nestjs/common';
 import type { UsuarioLogado } from '../auth/usuario-atual.decorator';
 import { montarPagina } from '../comum/paginacao';
 import { OrdemServicoNaoEncontradaException } from '../ordens-servico/ordens-servico.excecoes';
@@ -24,6 +24,9 @@ export class OrcamentosService {
 
   // RF6: só o mecânico responsável elabora, com a OS em diagnóstico
   async criar(usuario: UsuarioLogado, dto: CriarOrcamentoDto) {
+    if (usuario.papel !== 'mecanico') {
+      throw new ForbiddenException();
+    }
     const ordem = await this.orcamentosRepository.buscarOrdemServico(
       dto.ordemServicoId,
     );
@@ -51,7 +54,7 @@ export class OrcamentosService {
     });
 
     // ao receber o orçamento, a OS passa a esperar a resposta do cliente
-    return this.orcamentosRepository.criar(
+    const orcamento = await this.orcamentosRepository.criar(
       {
         ordemServicoId: ordem.id,
         observacao: dto.observacao ?? null,
@@ -60,17 +63,25 @@ export class OrcamentosService {
       },
       'aguardando_aprovacao',
     );
+    if (!orcamento) {
+      const ordemAtualizada =
+        await this.orcamentosRepository.buscarOrdemServico(ordem.id);
+      if (ordemAtualizada?.orcamento) {
+        throw new OrcamentoJaCadastradoException();
+      }
+      throw new OrcamentoForaDeHoraException();
+    }
+    return orcamento;
   }
 
   async listar(usuario: UsuarioLogado, query: ListarOrcamentosQueryDto) {
     // o mecânico vê os das OS dele, o cliente os dos veículos dele e o admin todos
-    const filtro: FiltroOrcamentos = {};
-    if (usuario.papel === 'mecanico') {
-      filtro.mecanicoId = usuario.id;
-    }
-    if (usuario.papel === 'cliente') {
-      filtro.clienteId = usuario.id;
-    }
+    const filtro: FiltroOrcamentos =
+      usuario.papel === 'mecanico'
+        ? { mecanicoId: usuario.id }
+        : usuario.papel === 'cliente'
+          ? { clienteId: usuario.id }
+          : {};
 
     const [itens, total] = await this.orcamentosRepository.listar(
       query,
@@ -104,6 +115,9 @@ export class OrcamentosService {
     usuario: UsuarioLogado,
     dto: ResponderOrcamentoDto,
   ) {
+    if (usuario.papel !== 'cliente') {
+      throw new ForbiddenException();
+    }
     const orcamento = await this.buscar(id, usuario);
     if (orcamento.status !== 'pendente') {
       throw new OrcamentoJaRespondidoException();
@@ -115,13 +129,33 @@ export class OrcamentosService {
     const dados = { status: dto.decisao, respondidoEm: new Date() };
     // aprovado libera a execução; rejeitado cancela a OS e o agendamento
     if (dto.decisao === 'aprovado') {
-      return this.orcamentosRepository.responder(orcamento, dados, 'aprovada');
+      const respondeu = await this.orcamentosRepository.responder(
+        orcamento,
+        dados,
+        'aprovada',
+      );
+      if (!respondeu) {
+        await this.validarFalhaResposta(id);
+      }
+      return respondeu;
     }
-    return this.orcamentosRepository.responder(
+    const respondeu = await this.orcamentosRepository.responder(
       orcamento,
       dados,
       'cancelada',
       'cancelado',
     );
+    if (!respondeu) {
+      await this.validarFalhaResposta(id);
+    }
+    return respondeu;
+  }
+
+  private async validarFalhaResposta(id: number): Promise<never> {
+    const atualizado = await this.orcamentosRepository.buscarPorId(id);
+    if (atualizado?.status !== 'pendente') {
+      throw new OrcamentoJaRespondidoException();
+    }
+    throw new OrdemServicoNaoAguardaAprovacaoException();
   }
 }
