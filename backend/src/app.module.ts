@@ -7,6 +7,7 @@ import { AuthGuard } from './auth/auth.guard';
 import { AuthModule } from './auth/auth.module';
 import { PapeisGuard } from './auth/papeis.guard';
 import { LoggerMiddleware } from './comum/logger.middleware';
+import { OrcamentosModule } from './orcamentos/orcamentos.module';
 import { OrdensServicoModule } from './ordens-servico/ordens-servico.module';
 import { UsuariosModule } from './usuarios/usuarios.module';
 import { VeiculosModule } from './veiculos/veiculos.module';
@@ -34,6 +35,7 @@ import { VeiculosModule } from './veiculos/veiculos.module';
     UsuariosModule,
     VeiculosModule,
     OrdensServicoModule,
+    OrcamentosModule,
     AuthModule,
   ],
   // guards globais: rodam antes de toda rota, na ordem desta lista
