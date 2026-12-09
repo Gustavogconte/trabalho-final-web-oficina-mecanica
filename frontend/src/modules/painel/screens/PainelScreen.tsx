@@ -1,5 +1,6 @@
 import { exigirUsuario } from "@/lib/sessao"
 import CartaoAtalho from "../components/CartaoAtalho"
+import ResumoPendencias from "../components/ResumoPendencias"
 import { apresentacaoDoPapel, atalhosDoPainel, ROTULOS_PAPEL } from "../services/painelService"
 
 export default async function PainelScreen() {
@@ -18,6 +19,8 @@ export default async function PainelScreen() {
       <p className="mt-2 max-w-2xl text-sm text-zinc-600 sm:text-base dark:text-zinc-400">
         {apresentacaoDoPapel(usuario.papel)}
       </p>
+
+      <ResumoPendencias papel={usuario.papel} />
 
       <section aria-labelledby="titulo-atalhos" className="mt-8">
         <h2 id="titulo-atalhos" className="text-sm font-semibold uppercase tracking-wide text-zinc-500">

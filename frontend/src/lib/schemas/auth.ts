@@ -32,9 +32,16 @@ const emailSchema = z
   .max(150, "O e-mail pode ter no máximo 150 caracteres")
   .pipe(z.email("Informe um e-mail válido"))
 
+/** A mesma regra da API para a senha, no cadastro e no login: de 8 a 72 caracteres. */
+const senhaSchema = z
+  .string()
+  .min(8, "A senha precisa ter ao menos 8 caracteres")
+  .max(72, "A senha pode ter no máximo 72 caracteres")
+
 export const loginSchema = z.object({
   email: emailSchema,
-  senha: z.string().min(1, "Informe a senha"),
+  // campo vazio avisa só "Informe a senha"; o pipe só confere o tamanho depois disso
+  senha: z.string().min(1, "Informe a senha").pipe(senhaSchema),
 })
 
 export type LoginEntrada = z.infer<typeof loginSchema>
@@ -52,10 +59,7 @@ export const cadastroSchema = z
       .trim()
       .max(20, "O telefone pode ter no máximo 20 caracteres")
       .optional(),
-    senha: z
-      .string()
-      .min(8, "A senha precisa ter ao menos 8 caracteres")
-      .max(72, "A senha pode ter no máximo 72 caracteres"),
+    senha: senhaSchema,
     confirmacaoSenha: z.string().min(1, "Confirme a senha"),
   })
   .refine((dados) => dados.senha === dados.confirmacaoSenha, {
