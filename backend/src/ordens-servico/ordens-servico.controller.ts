@@ -4,6 +4,7 @@ import {
   Get,
   Param,
   ParseIntPipe,
+  Patch,
   Post,
   Query,
 } from '@nestjs/common';
@@ -13,6 +14,7 @@ import {
   UsuarioAtual,
   type UsuarioLogado,
 } from '../auth/usuario-atual.decorator';
+import { AtualizarStatusOrdemServicoDto } from './dto/atualizar-status-ordem-servico.dto';
 import { CriarDiagnosticoDto } from './dto/criar-diagnostico.dto';
 import { ListarOrdensServicoQueryDto } from './dto/listar-ordens-servico-query.dto';
 import { OrdensServicoService } from './ordens-servico.service';
@@ -47,5 +49,16 @@ export class OrdensServicoController {
     @Body() dto: CriarDiagnosticoDto,
   ) {
     return this.ordensServicoService.registrarDiagnostico(id, usuario, dto);
+  }
+
+  // o service confere a tabela de transições e quem pode fazer cada uma
+  @Papeis('mecanico', 'admin')
+  @Patch(':id/status')
+  mudarStatus(
+    @Param('id', ParseIntPipe) id: number,
+    @UsuarioAtual() usuario: UsuarioLogado,
+    @Body() dto: AtualizarStatusOrdemServicoDto,
+  ) {
+    return this.ordensServicoService.mudarStatus(id, usuario, dto);
   }
 }

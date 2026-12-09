@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
+import { Agendamento } from '../agendamentos/agendamento.entity';
 import { Diagnostico } from './diagnostico.entity';
 import { OrdemServico } from './ordem-servico.entity';
 import { OrdensServicoController } from './ordens-servico.controller';
@@ -7,7 +8,8 @@ import { OrdensServicoRepository } from './ordens-servico.repository';
 import { OrdensServicoService } from './ordens-servico.service';
 
 @Module({
-  imports: [TypeOrmModule.forFeature([OrdemServico, Diagnostico])],
+  // o agendamento entra para ser concluído ou cancelado junto com a OS
+  imports: [TypeOrmModule.forFeature([OrdemServico, Diagnostico, Agendamento])],
   controllers: [OrdensServicoController],
   providers: [OrdensServicoService, OrdensServicoRepository],
 })

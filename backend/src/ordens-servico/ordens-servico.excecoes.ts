@@ -14,3 +14,15 @@ export class DiagnosticoForaDeHoraException extends ConflictException {
     );
   }
 }
+
+export class TransicaoStatusInvalidaException extends ConflictException {
+  constructor(de: string, para: string) {
+    super(`Não é possível mudar a ordem de serviço de ${de} para ${para}`);
+  }
+}
+
+export class OrcamentoNaoAprovadoException extends ConflictException {
+  constructor() {
+    super('A execução só pode começar com o orçamento aprovado');
+  }
+}

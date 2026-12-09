@@ -1,12 +1,19 @@
 import { Injectable } from '@nestjs/common';
 import type { UsuarioLogado } from '../auth/usuario-atual.decorator';
 import { montarPagina } from '../comum/paginacao';
+import { Papel } from '../usuarios/usuario.entity';
+import {
+  AtualizarStatusOrdemServicoDto,
+  StatusAlteravel,
+} from './dto/atualizar-status-ordem-servico.dto';
 import { CriarDiagnosticoDto } from './dto/criar-diagnostico.dto';
 import { ListarOrdensServicoQueryDto } from './dto/listar-ordens-servico-query.dto';
-import { OrdemServico } from './ordem-servico.entity';
+import { OrdemServico, StatusOrdemServico } from './ordem-servico.entity';
 import {
   DiagnosticoForaDeHoraException,
+  OrcamentoNaoAprovadoException,
   OrdemServicoNaoEncontradaException,
+  TransicaoStatusInvalidaException,
 } from './ordens-servico.excecoes';
 import {
   FiltroOrdensServico,
@@ -20,6 +27,27 @@ function resumirMecanico(ordem: OrdemServico) {
     mecanico: { id: ordem.mecanico.id, nome: ordem.mecanico.nome },
   };
 }
+
+// RF8: para cada status de destino, de quais status cada papel pode levar a OS até ele
+const TRANSICOES: Record<
+  StatusAlteravel,
+  Partial<Record<Papel, StatusOrdemServico[]>>
+> = {
+  em_diagnostico: { mecanico: ['aberta'] },
+  em_execucao: { mecanico: ['aprovada'] },
+  concluida: { mecanico: ['em_execucao'] },
+  // o admin cancela em qualquer etapa antes de concluir; o mecânico, só antes do orçamento
+  cancelada: {
+    mecanico: ['aberta', 'em_diagnostico'],
+    admin: [
+      'aberta',
+      'em_diagnostico',
+      'aguardando_aprovacao',
+      'aprovada',
+      'em_execucao',
+    ],
+  },
+};
 
 @Injectable()
 export class OrdensServicoService {
@@ -67,6 +95,46 @@ export class OrdensServicoService {
       dto,
       novoStatus,
     );
+  }
+
+  async mudarStatus(
+    id: number,
+    usuario: UsuarioLogado,
+    dto: AtualizarStatusOrdemServicoDto,
+  ) {
+    const ordem = await this.buscarComAcesso(id, usuario);
+
+    // a execução só começa com o orçamento aprovado pelo cliente
+    if (
+      dto.status === 'em_execucao' &&
+      ordem.orcamento?.status !== 'aprovado'
+    ) {
+      throw new OrcamentoNaoAprovadoException();
+    }
+    const origens = TRANSICOES[dto.status][usuario.papel] ?? [];
+    if (!origens.includes(ordem.status)) {
+      throw new TransicaoStatusInvalidaException(ordem.status, dto.status);
+    }
+    // concluir a OS conclui o agendamento; cancelar a OS cancela o agendamento
+    if (dto.status === 'concluida') {
+      await this.ordensServicoRepository.mudarStatus(
+        ordem,
+        { status: 'concluida', concluidaEm: new Date() },
+        'concluido',
+      );
+    } else if (dto.status === 'cancelada') {
+      await this.ordensServicoRepository.mudarStatus(
+        ordem,
+        { status: 'cancelada' },
+        'cancelado',
+      );
+    } else {
+      await this.ordensServicoRepository.mudarStatus(ordem, {
+        status: dto.status,
+      });
+    }
+
+    return this.buscar(ordem.id, usuario);
   }
 
   // o mecânico responsável, o dono do veículo e o admin podem ver;

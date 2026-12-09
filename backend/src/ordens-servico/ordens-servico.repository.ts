@@ -1,6 +1,10 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { DataSource, FindOptionsWhere, Repository } from 'typeorm';
+import {
+  Agendamento,
+  StatusAgendamento,
+} from '../agendamentos/agendamento.entity';
 import { Diagnostico } from './diagnostico.entity';
 import { ListarOrdensServicoQueryDto } from './dto/listar-ordens-servico-query.dto';
 import { OrdemServico, StatusOrdemServico } from './ordem-servico.entity';
@@ -15,6 +19,9 @@ export class OrdensServicoRepository {
     private readonly repositorio: Repository<OrdemServico>,
     @InjectRepository(Diagnostico)
     private readonly diagnosticos: Repository<Diagnostico>,
+    // o agendamento é de outro assunto: aqui ele só acompanha o status da OS
+    @InjectRepository(Agendamento)
+    private readonly agendamentos: Repository<Agendamento>,
     private readonly dataSource: DataSource,
   ) {}
 
@@ -80,6 +87,22 @@ export class OrdensServicoRepository {
           .update(ordemServicoId, { status: novoStatus });
       }
       return diagnostico;
+    });
+  }
+
+  // a OS e o agendamento dela mudam juntos, ou nenhum dos dois muda
+  mudarStatus(
+    ordem: OrdemServico,
+    dados: Partial<OrdemServico>,
+    statusAgendamento?: StatusAgendamento,
+  ) {
+    return this.dataSource.transaction(async (manager) => {
+      await manager.withRepository(this.repositorio).update(ordem.id, dados);
+      if (statusAgendamento) {
+        await manager
+          .withRepository(this.agendamentos)
+          .update(ordem.agendamentoId, { status: statusAgendamento });
+      }
     });
   }
 }
