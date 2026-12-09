@@ -86,7 +86,12 @@ export default async function VeiculosScreen({ parametros }: VeiculosScreenProps
               </li>
             ))}
           </ul>
-          <PaginacaoVeiculos busca={filtros.busca} pagina={filtros.pagina} totalPaginas={meta.totalPaginas} />
+          {/* a busca vai junto no link, então trocar de página não perde o filtro */}
+          <PaginacaoVeiculos
+            pagina={filtros.pagina}
+            totalPaginas={meta.totalPaginas}
+            hrefDaPagina={(pagina) => hrefDaLista(filtros.busca, pagina)}
+          />
         </section>
       ) : (
         <ListaVazia admin={admin} filtros={filtros} total={meta.total} />

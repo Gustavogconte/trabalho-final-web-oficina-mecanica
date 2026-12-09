@@ -41,9 +41,11 @@ export const idVeiculoSchema = z.number().int().positive()
 // ---------- Filtros da lista (vêm da URL) ----------
 
 // valor estranho na URL vira o padrão em vez de quebrar a página
+export const paginaSchema = z.coerce.number().int().min(1).catch(1)
+
 export const filtrosVeiculosSchema = z.object({
   busca: z.string().trim().max(80).optional().catch(undefined),
-  pagina: z.coerce.number().int().min(1).catch(1),
+  pagina: paginaSchema,
 })
 
 export type FiltrosVeiculos = z.infer<typeof filtrosVeiculosSchema>
