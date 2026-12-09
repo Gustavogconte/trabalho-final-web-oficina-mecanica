@@ -1,0 +1,34 @@
+import Link from "next/link"
+import { PaginacaoVeiculosProps } from "../types/veiculos"
+
+const CLASSE_LINK =
+  "rounded-md border border-zinc-300 bg-white px-4 py-2 text-sm font-medium text-zinc-800 hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800"
+
+/** Serve para a lista e para o histórico: quem usa diz como fica o endereço de cada página. */
+export default function PaginacaoVeiculos({ pagina, totalPaginas, hrefDaPagina }: PaginacaoVeiculosProps) {
+  if (totalPaginas <= 1) {
+    return null
+  }
+
+  return (
+    <nav aria-label="Paginação" className="mt-6 flex items-center justify-between gap-3">
+      {pagina > 1 ? (
+        <Link href={hrefDaPagina(pagina - 1)} className={CLASSE_LINK}>
+          ← Anterior
+        </Link>
+      ) : (
+        <span />
+      )}
+      <p className="text-sm text-zinc-600 dark:text-zinc-400">
+        Página {pagina} de {totalPaginas}
+      </p>
+      {pagina < totalPaginas ? (
+        <Link href={hrefDaPagina(pagina + 1)} className={CLASSE_LINK}>
+          Próxima →
+        </Link>
+      ) : (
+        <span />
+      )}
+    </nav>
+  )
+}
