@@ -9,6 +9,7 @@ import {
   OrdemServico,
   StatusOrdemServico,
 } from '../ordens-servico/ordem-servico.entity';
+import { PaginacaoQueryDto } from '../comum/dto/paginacao-query.dto';
 import { ListarVeiculosQueryDto } from './dto/listar-veiculos-query.dto';
 import { Veiculo } from './veiculo.entity';
 
@@ -58,6 +59,29 @@ export class VeiculosRepository {
 
   contarOrdensServico(veiculoId: number, status: StatusOrdemServico[]) {
     return this.ordensServico.countBy({ veiculoId, status: In(status) });
+  }
+
+  // o histórico são as OS do veículo, com tudo o que aconteceu em cada uma
+  listarHistorico(veiculoId: number, query: PaginacaoQueryDto) {
+    return this.ordensServico.findAndCount({
+      where: { veiculoId },
+      // relations carrega tudo junto na mesma consulta, sem uma consulta por OS
+      relations: {
+        agendamento: true,
+        mecanico: true,
+        diagnosticos: true,
+        orcamento: { itens: true },
+      },
+      // a OS mais recente primeiro; dentro dela, diagnósticos e itens na ordem em que foram feitos
+      order: {
+        criadoEm: 'DESC',
+        id: 'DESC',
+        diagnosticos: { criadoEm: 'ASC', id: 'ASC' },
+        orcamento: { itens: { id: 'ASC' } },
+      },
+      skip: (query.pagina - 1) * query.limite,
+      take: query.limite,
+    });
   }
 
   // clienteId undefined não filtra: é o caso do admin, que vê todos

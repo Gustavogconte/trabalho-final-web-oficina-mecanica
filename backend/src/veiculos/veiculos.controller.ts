@@ -11,6 +11,7 @@ import {
   Query,
 } from '@nestjs/common';
 import { Papeis } from '../auth/papeis.decorator';
+import { PaginacaoQueryDto } from '../comum/dto/paginacao-query.dto';
 // UsuarioLogado é só um tipo: com emitDecoratorMetadata ele precisa vir com "type"
 import {
   UsuarioAtual,
@@ -39,6 +40,16 @@ export class VeiculosController {
   @Post()
   criar(@UsuarioAtual() usuario: UsuarioLogado, @Body() dto: CriarVeiculoDto) {
     return this.veiculosService.criar(usuario, dto);
+  }
+
+  @Papeis('cliente', 'admin')
+  @Get(':id/historico')
+  historico(
+    @Param('id', ParseIntPipe) id: number,
+    @UsuarioAtual() usuario: UsuarioLogado,
+    @Query() query: PaginacaoQueryDto,
+  ) {
+    return this.veiculosService.historico(id, usuario, query);
   }
 
   @Papeis('cliente', 'admin')

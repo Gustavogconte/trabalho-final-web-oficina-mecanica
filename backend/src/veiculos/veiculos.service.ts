@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import type { UsuarioLogado } from '../auth/usuario-atual.decorator';
+import { PaginacaoQueryDto } from '../comum/dto/paginacao-query.dto';
 import { montarPagina } from '../comum/paginacao';
 import { AtualizarVeiculoDto } from './dto/atualizar-veiculo.dto';
 import { CriarVeiculoDto } from './dto/criar-veiculo.dto';
@@ -93,5 +94,25 @@ export class VeiculosService {
     }
 
     await this.veiculosRepository.remover(veiculo.id);
+  }
+
+  // RF9: o dono e o admin consultam as manutenções do veículo
+  async historico(
+    id: number,
+    usuario: UsuarioLogado,
+    query: PaginacaoQueryDto,
+  ) {
+    const veiculo = await this.buscar(id, usuario);
+    const [ordens, total] = await this.veiculosRepository.listarHistorico(
+      veiculo.id,
+      query,
+    );
+
+    // do mecânico vai só o id e o nome, sem o e-mail e o telefone dele
+    const itens = ordens.map((ordem) => ({
+      ...ordem,
+      mecanico: { id: ordem.mecanico.id, nome: ordem.mecanico.nome },
+    }));
+    return montarPagina(itens, total, query);
   }
 }

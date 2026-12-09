@@ -8,7 +8,7 @@ import { VeiculosRepository } from './veiculos.repository';
 import { VeiculosService } from './veiculos.service';
 
 @Module({
-  // agendamentos e OS entram para conferir se o veículo pode ser removido
+  // agendamentos e OS entram para conferir a remoção e montar o histórico
   imports: [TypeOrmModule.forFeature([Veiculo, Agendamento, OrdemServico])],
   controllers: [VeiculosController],
   providers: [VeiculosService, VeiculosRepository],
