@@ -1,5 +1,5 @@
 import Link from "next/link"
-import CarroIlustrado from "./CarroIlustrado"
+import Image from "next/image"
 
 const DESTAQUES = [
   { numero: "3", texto: "perfis de acesso" },
@@ -68,11 +68,20 @@ export default function Hero() {
           </dl>
         </div>
 
-        <div aria-hidden="true" className="relative motion-safe:animate-subir motion-safe:[animation-delay:250ms]">
-          <div className="absolute inset-x-8 bottom-6 h-24 rounded-full bg-marca-500/30 blur-3xl" />
-          <div className="motion-safe:animate-flutuar">
-            <CarroIlustrado />
-          </div>
+        <div className="relative motion-safe:animate-subir motion-safe:[animation-delay:250ms]">
+          <div aria-hidden="true" className="absolute inset-x-8 bottom-6 h-24 rounded-full bg-marca-500/30 blur-3xl" />
+          <figure className="relative aspect-[4/3] overflow-hidden rounded-[2rem] border border-white/15 bg-asfalto-900 shadow-2xl shadow-black/40">
+            <Image src="/veiculos/chevrolet-opala-ss-1978.jpg" alt="Chevrolet Opala SS 1978, clássico brasileiro em tom laranja" fill priority sizes="(max-width: 1024px) 100vw, 48vw" className="object-cover" />
+            <div aria-hidden="true" className="absolute inset-0 bg-linear-to-t from-asfalto-950/85 via-transparent to-black/10" />
+            <figcaption className="absolute inset-x-0 bottom-0 p-5 text-xs text-white/90 sm:p-6">
+              Clássico brasileiro, cuidado em cada detalhe.
+              <span className="mt-1 flex flex-wrap gap-x-1">
+                <a className="underline underline-offset-2" href="https://commons.wikimedia.org/wiki/File:Chevrolet_Opala_SS_-_1978.jpg" target="_blank" rel="noreferrer">Foto: Niemann333</a>
+                <span aria-hidden="true">·</span>
+                <a className="underline underline-offset-2" href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noreferrer">CC BY-SA 4.0</a>
+              </span>
+            </figcaption>
+          </figure>
           <div className="mx-auto mt-2 w-56 rounded-2xl border border-white/10 bg-asfalto-900/80 p-4 shadow-2xl backdrop-blur sm:absolute sm:-top-8 sm:left-0 sm:mt-0">
             <p className="text-xs text-zinc-400">Ordem de serviço</p>
             <p className="mt-1 text-sm font-semibold text-white">Em execução</p>
