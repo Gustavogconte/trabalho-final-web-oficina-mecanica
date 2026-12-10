@@ -10,6 +10,7 @@ import { PapeisGuard } from './auth/papeis.guard';
 import { LoggerMiddleware } from './comum/logger.middleware';
 import { OrcamentosModule } from './orcamentos/orcamentos.module';
 import { OrdensServicoModule } from './ordens-servico/ordens-servico.module';
+import { RelatoriosModule } from './relatorios/relatorios.module';
 import { UsuariosModule } from './usuarios/usuarios.module';
 import { VeiculosModule } from './veiculos/veiculos.module';
 
@@ -37,6 +38,7 @@ import { VeiculosModule } from './veiculos/veiculos.module';
     VeiculosModule,
     OrdensServicoModule,
     OrcamentosModule,
+    RelatoriosModule,
     AuthModule,
     AgendamentosModule,
   ],
