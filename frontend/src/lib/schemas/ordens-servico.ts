@@ -40,15 +40,36 @@ export const ordemServicoListaSchema = z.object({
   mecanico: z.object({ id: z.number().int(), nome: z.string() }),
 })
 export const ordensServicoPaginadasSchema = paginadoSchema(ordemServicoListaSchema)
+// mensagens em português e com os mesmos limites dos DTOs da API
 export const diagnosticoFormSchema = z.object({
-  descricao: z.string().trim().min(5).max(1000), servicosNecessarios: z.string().trim().min(5).max(1000),
+  descricao: z.string().trim()
+    .min(5, "Descreva o que foi constatado com ao menos 5 caracteres")
+    .max(1000, "A descrição pode ter no máximo 1000 caracteres"),
+  servicosNecessarios: z.string().trim()
+    .min(5, "Informe os serviços necessários com ao menos 5 caracteres")
+    .max(1000, "Os serviços necessários podem ter no máximo 1000 caracteres"),
 })
 export type DiagnosticoForm = z.infer<typeof diagnosticoFormSchema>
+// campo numérico vazio chega como NaN: o error do coerce vira "Informe ..."
 export const itemOrcamentoFormSchema = z.object({
-  tipo: z.enum(["peca", "servico"]), descricao: z.string().trim().min(2).max(150),
-  quantidade: z.coerce.number().int().min(1).max(999), valorUnitario: z.coerce.number().min(0).max(100000),
+  tipo: z.enum(["peca", "servico"], "Escolha se o item é peça ou serviço"),
+  descricao: z.string().trim()
+    .min(2, "A descrição do item deve ter de 2 a 150 caracteres")
+    .max(150, "A descrição do item deve ter de 2 a 150 caracteres"),
+  quantidade: z.coerce.number({ error: "Informe a quantidade" })
+    .int("A quantidade deve ser um número inteiro")
+    .min(1, "A quantidade deve ser de 1 a 999")
+    .max(999, "A quantidade deve ser de 1 a 999"),
+  valorUnitario: z.coerce.number({ error: "Informe o valor unitário" })
+    .min(0, "O valor unitário não pode ser negativo")
+    .max(100000, "O valor unitário pode ser no máximo R$ 100.000,00")
+    // a API aceita até 2 casas decimais (centavos)
+    .refine((valor) => Math.abs(valor * 100 - Math.round(valor * 100)) < 1e-9, "Use no máximo 2 casas decimais (centavos)"),
 })
 export const orcamentoFormSchema = z.object({
-  observacao: z.string().trim().max(500).optional(), itens: z.array(itemOrcamentoFormSchema).min(1).max(30),
+  observacao: z.string().trim().max(500, "A observação pode ter no máximo 500 caracteres").optional(),
+  itens: z.array(itemOrcamentoFormSchema)
+    .min(1, "Adicione ao menos um item ao orçamento")
+    .max(30, "O orçamento pode ter no máximo 30 itens"),
 })
 export type OrcamentoForm = z.infer<typeof orcamentoFormSchema>
