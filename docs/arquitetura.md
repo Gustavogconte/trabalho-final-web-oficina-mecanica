@@ -147,6 +147,7 @@ Os valores possíveis de cada enum ficam em constantes exportadas pelo arquivo d
 | `telefone` | texto (20) ou nulo | |
 | `papel` | `cliente`, `mecanico`, `admin` | padrão `cliente` |
 | `ativo` | booleano | padrão `true`; conta desativada não entra |
+| `endereco` | colunas embutidas (`@Column(() => Endereco)`): `enderecoCep` (8 dígitos), `enderecoLogradouro`, `enderecoNumero`, `enderecoComplemento`, `enderecoBairro`, `enderecoCidade`, `enderecoUf` | todas podem ser nulas; obrigatório no cadastro de cliente, opcional para mecânico e admin |
 
 ### Veiculo (`veiculos`)
 
@@ -268,7 +269,7 @@ pendente ──(cliente rejeita)──> rejeitado (OS e agendamento são cancela
 
 Todas ficam nos services.
 
-1. O cadastro público sempre cria um `cliente`; o papel nunca vem no body. E-mail duplicado responde 409.
+1. O cadastro público sempre cria um `cliente`, com endereço obrigatório; o papel nunca vem no body. E-mail duplicado responde 409.
 2. Login com mensagem única "E-mail ou senha inválidos" (401).
 3. A placa é única no sistema (409) e é normalizada para maiúsculas sem hífen.
 4. Só o dono vê, edita, remove e agenda o próprio veículo; o admin vê todos.
@@ -280,7 +281,7 @@ Todas ficam nos services.
 10. Só o cliente dono responde ao orçamento, e uma única vez (`OrcamentoJaRespondidoException`, 409). Resposta e mudança da OS na mesma transação.
 11. A execução só começa com orçamento aprovado (409).
 12. Qualquer transição fora dos fluxos da seção 7 responde 409.
-13. Só o admin cria usuários pelo painel e escolhe o papel (`cliente`, `mecanico` ou `admin`). E-mail duplicado responde 409. Na edição só mudam `nome` e `telefone`; o papel não muda (400).
+13. Só o admin cria usuários pelo painel e escolhe o papel (`cliente`, `mecanico` ou `admin`); cliente exige endereço (400). E-mail duplicado responde 409. Na edição mudam `nome`, `email` (409 se for de outra pessoa), `telefone` e `endereco` (sempre inteiro); o papel não muda (400). O admin também define uma senha nova para quem esqueceu a sua.
 14. Conta desativada não faz login (401 "Conta desativada", só depois da senha certa) e o token dela deixa de valer. O admin não desativa a própria conta e não desativa mecânico com OS em andamento (`aberta` até `em_execucao`), ambos 409. Desativar não apaga nada: o histórico continua.
 15. Confirmar agendamento exige mecânico ativo (400 se estiver desativado).
 
@@ -328,16 +329,17 @@ Papéis: **público** (sem token), **logado** (qualquer papel), `cliente`, `meca
 
 | Método | Rota | Acesso | Entrada | Sucesso | Erros |
 |---|---|---|---|---|---|
-| POST | `/auth/cadastro` | público | `{ nome, email, senha, telefone? }` | 201, usuário sem senha | 400, 409 |
+| POST | `/auth/cadastro` | público | `{ nome, email, senha, telefone?, endereco }` | 201, usuário sem senha | 400, 409 |
 | POST | `/auth/login` | público | `{ email, senha }` | 200, `{ token, usuario: { id, nome, email, papel } }` | 400, 401, 429 |
 | GET | `/auth/perfil` | logado | | 200, usuário logado | 401 |
 | GET | `/usuarios` | admin | `?papel&ativo&pagina&limite` | 200, lista paginada | 400, 401, 403 |
 | GET | `/usuarios/:id` | admin | | 200, usuário sem senha | 401, 403, 404 |
-| POST | `/usuarios` | admin | `{ nome, email, senha, telefone?, papel }` | 201, usuário sem senha | 400, 401, 403, 409 |
-| PATCH | `/usuarios/:id` | admin | `{ nome?, telefone? }` (telefone vazio apaga) | 200, usuário atualizado | 400, 401, 403, 404 |
+| POST | `/usuarios` | admin | `{ nome, email, senha, telefone?, papel, endereco? }` (obrigatório se `papel` for `cliente`) | 201, usuário sem senha | 400, 401, 403, 409 |
+| PATCH | `/usuarios/:id` | admin | `{ nome?, email?, telefone?, endereco? }` (telefone vazio apaga) | 200, usuário atualizado | 400, 401, 403, 404, 409 |
+| PATCH | `/usuarios/:id/senha` | admin | `{ senha }` | 204 | 400, 401, 403, 404 |
 | PATCH | `/usuarios/:id/status` | admin | `{ ativo }` | 200, usuário atualizado | 400, 401, 403, 404, 409 |
 
-Validação: `nome` de 3 a 100 caracteres, `email` válido, `senha` de 8 a 72, `telefone` até 20.
+Validação: `nome` de 3 a 100 caracteres, `email` válido, `senha` de 8 a 72, `telefone` até 20. `endereco` é um objeto `{ cep, logradouro, numero, complemento?, bairro, cidade, uf }`: CEP com 8 dígitos (com ou sem hífen, gravado sem), logradouro de 3 a 150, número de 1 a 10 (aceita "S/N"), complemento até 60, bairro e cidade de 2 a 80, UF uma das 27 siglas. Campo a mais dentro do endereço também responde 400.
 
 ### Veículos
 
@@ -399,7 +401,7 @@ Validação: de 1 a 30 itens; `tipo` é `peca` ou `servico`; `descricao` de 2 a 
 | `/servicos` | público | serviços da oficina |
 | `/sobre` | público | sobre o sistema e como funciona |
 | `/login` | público | login; aceita `?destino=` para voltar à página pedida |
-| `/cadastro` | público | cadastro de cliente |
+| `/cadastro` | público | cadastro de cliente, com endereço |
 | `/painel` | logado | resumo e atalhos conforme o papel |
 | `/veiculos` | cliente, admin | lista com busca e paginação |
 | `/veiculos/novo` | cliente | cadastro de veículo |
@@ -415,8 +417,8 @@ Validação: de 1 a 30 itens; `tipo` é `peca` ou `servico`; `descricao` de 2 a 
 | `/relatorios` | admin, mecânico | admin: números da oficina e desempenho da equipe; mecânico: "Meu desempenho" e a fila de trabalho |
 | `/clientes` | admin | lista de clientes com contato, veículos e atendimentos |
 | `/usuarios` | admin | todos os usuários, com abas por papel e situação (ativo ou desativado) |
-| `/usuarios/novo` | admin | cria cliente, mecânico ou admin |
-| `/usuarios/[id]` | admin | edita nome e telefone, desativa ou reativa a conta (com confirmação) |
+| `/usuarios/novo` | admin | cria cliente (com endereço), mecânico ou admin |
+| `/usuarios/[id]` | admin | seções com botão próprio: dados pessoais (nome, e-mail, telefone), endereço, redefinir senha e acesso (desativar ou reativar, com confirmação) |
 
 Menu da área logada:
 

@@ -256,7 +256,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"nome\": \"Cliente de Teste\",\n  \"email\": \"novo@cliente.test\",\n  \"senha\": \"{{senhaNovoCliente}}\"\n}",
+              "raw": "{\n  \"nome\": \"Cliente de Teste\",\n  \"email\": \"novo@cliente.test\",\n  \"senha\": \"{{senhaNovoCliente}}\",\n  \"endereco\": {\n    \"cep\": \"85902-000\",\n    \"logradouro\": \"Rua Sete de Setembro\",\n    \"numero\": \"100\",\n    \"bairro\": \"Centro\",\n    \"cidade\": \"Toledo\",\n    \"uf\": \"PR\"\n  }\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -304,7 +304,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"nome\": \"Cliente de Teste\",\n  \"email\": \"outro@cliente.test\",\n  \"senha\": \"{{senhaNovoCliente}}\",\n  \"papel\": \"admin\"\n}",
+              "raw": "{\n  \"nome\": \"Cliente de Teste\",\n  \"email\": \"outro@cliente.test\",\n  \"senha\": \"{{senhaNovoCliente}}\",\n  \"endereco\": {\n    \"cep\": \"85902-000\",\n    \"logradouro\": \"Rua Sete de Setembro\",\n    \"numero\": \"100\",\n    \"bairro\": \"Centro\",\n    \"cidade\": \"Toledo\",\n    \"uf\": \"PR\"\n  },\n  \"papel\": \"admin\"\n}",
               "options": {
                 "raw": {
                   "language": "json"

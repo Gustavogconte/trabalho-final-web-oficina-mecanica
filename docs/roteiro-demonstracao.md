@@ -13,7 +13,7 @@ O seed recria o banco; use-o antes da apresentação para começar com os cenár
 
 ### RF1 — Cadastro e autenticação
 
-1. Abra **Cadastre-se** e crie uma conta de cliente com nome, e-mail e senha válidos.
+1. Abra **Cadastre-se** e crie uma conta de cliente com nome, e-mail, endereço (CEP, rua, número, bairro, cidade e UF) e senha válidos. Mostre que deixar o CEP incompleto ou não escolher a UF mostra o erro no próprio campo.
 2. Saia e entre novamente com a conta criada.
 3. Acesse `/painel` sem sessão para mostrar o redirecionamento ao login; após autenticar, confirme que a área logada abre.
 4. No Postman, mostre que o cliente recebe `403` ao consultar `/usuarios` e que `/auth/perfil` sem token recebe `401`.
