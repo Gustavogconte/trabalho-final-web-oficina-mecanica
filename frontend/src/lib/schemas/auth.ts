@@ -1,4 +1,5 @@
 import { z } from "zod"
+import { enderecoSchema } from "./endereco"
 
 export const PAPEIS = ["cliente", "mecanico", "admin"] as const
 
@@ -59,6 +60,7 @@ export const cadastroSchema = z
       .trim()
       .max(20, "O telefone pode ter no máximo 20 caracteres")
       .optional(),
+    endereco: enderecoSchema,
     senha: senhaSchema,
     confirmacaoSenha: z.string().min(1, "Confirme a senha"),
   })

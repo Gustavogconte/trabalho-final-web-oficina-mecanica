@@ -3,9 +3,11 @@
 import { zodResolver } from "@hookform/resolvers/zod"
 import Link from "next/link"
 import { startTransition, useActionState } from "react"
-import { useForm } from "react-hook-form"
+import { FormProvider, useForm } from "react-hook-form"
 import { estadoInicial } from "@/lib/acoes"
 import { type CadastroEntrada, cadastroSchema } from "@/lib/schemas/auth"
+import { ENDERECO_VAZIO } from "@/lib/schemas/endereco"
+import { CamposEndereco } from "@/modules/comum"
 import { cadastrar } from "../services/authService"
 import BotaoEnviar from "./BotaoEnviar"
 import CampoTexto from "./CampoTexto"
@@ -14,22 +16,32 @@ import MensagemFormulario from "./MensagemFormulario"
 export default function CadastroForm() {
   const [estado, acao, pendente] = useActionState(cadastrar, estadoInicial)
 
+  const formulario = useForm<CadastroEntrada>({
+    resolver: zodResolver(cadastroSchema),
+    defaultValues: {
+      nome: "",
+      email: "",
+      telefone: "",
+      endereco: ENDERECO_VAZIO,
+      senha: "",
+      confirmacaoSenha: "",
+    },
+    mode: "onBlur",
+    reValidateMode: "onChange",
+  })
   const {
     register,
     handleSubmit,
     formState: { errors, isSubmitting },
-  } = useForm<CadastroEntrada>({
-    resolver: zodResolver(cadastroSchema),
-    defaultValues: { nome: "", email: "", telefone: "", senha: "", confirmacaoSenha: "" },
-    mode: "onBlur",
-    reValidateMode: "onChange",
-  })
+  } = formulario
 
   const enviar = handleSubmit((dados) => {
     startTransition(() => acao(dados))
   })
 
   return (
+    // o FormProvider entrega o formulário aos CamposEndereco (useFormContext)
+    <FormProvider {...formulario}>
     <form onSubmit={enviar} noValidate className="flex flex-col gap-4">
       <MensagemFormulario estado={estado} />
       {estado.ok ? (
@@ -69,6 +81,8 @@ export default function CadastroForm() {
         {...register("telefone")}
       />
 
+      <CamposEndereco errosServidor={estado.erros?.endereco} />
+
       <CampoTexto
         id="senha"
         rotulo="Senha"
@@ -94,5 +108,6 @@ export default function CadastroForm() {
         rotuloEnviando="Criando conta..."
       />
     </form>
+    </FormProvider>
   )
 }

@@ -66,11 +66,11 @@ export async function cadastrar(
     return falhaDeValidacao(validacao.error)
   }
 
-  const { nome, email, telefone, senha } = validacao.data
+  const { nome, email, telefone, senha, endereco } = validacao.data
   try {
     await api("/auth/cadastro", usuarioSchema, {
       metodo: "POST",
-      corpo: telefone ? { nome, email, senha, telefone } : { nome, email, senha },
+      corpo: { nome, email, senha, endereco, ...(telefone ? { telefone } : {}) },
       autenticado: false,
     })
   } catch (erro) {

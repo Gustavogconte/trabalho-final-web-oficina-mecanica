@@ -14,6 +14,7 @@ export default async function CadastroScreen() {
 
   return (
     <MolduraAuth
+      larga
       titulo="Criar conta"
       descricao="Cadastre-se como cliente para registrar seus veículos e solicitar agendamentos."
       rodape={

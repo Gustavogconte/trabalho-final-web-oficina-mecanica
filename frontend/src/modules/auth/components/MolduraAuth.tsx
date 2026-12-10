@@ -2,10 +2,10 @@ import Link from "next/link"
 import { MolduraAuthProps } from "../types/auth"
 
 /** Estrutura comum das telas de login e cadastro. */
-export default function MolduraAuth({ titulo, descricao, rodape, children }: MolduraAuthProps) {
+export default function MolduraAuth({ titulo, descricao, rodape, larga = false, children }: MolduraAuthProps) {
   return (
     <main className="flex flex-1 flex-col items-center justify-center bg-zinc-50 px-4 py-10 dark:bg-zinc-950">
-      <div className="w-full max-w-md">
+      <div className={`w-full ${larga ? "max-w-xl" : "max-w-md"}`}>
         <Link
           href="/"
           className="mb-6 inline-flex items-center gap-1 text-sm font-medium text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100"

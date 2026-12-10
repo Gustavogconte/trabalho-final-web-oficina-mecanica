@@ -19,6 +19,8 @@ export interface MolduraAuthProps {
   titulo: string
   descricao: string
   rodape: ReactNode
+  /** Mais larga no cadastro, que tem os campos de endereço. */
+  larga?: boolean
   children: ReactNode
 }
 
