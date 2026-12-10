@@ -63,11 +63,16 @@ No Windows, clone numa pasta de caminho curto (por exemplo `C:\dev\oficina`), po
 cd backend
 npm ci
 cp .env.example .env        # no Windows (cmd/PowerShell): copy .env.example .env
+```
+
+Antes de continuar, abra o `.env` e troque o valor de `JWT_SECRET` por um texto longo e aleatório. O próprio `.env.example` mostra um comando para gerar um. Depois rode o seed e suba a API:
+
+```bash
 npm run seed
 npm run start:dev
 ```
 
-Antes de rodar, troque o valor de `JWT_SECRET` no `.env` por um texto longo e aleatório. O próprio `.env.example` mostra um comando para gerar um.
+Durante o `npm ci`, versões mais novas do npm podem avisar que alguns pacotes (como `bcrypt`, `sqlite3` e `sharp`) têm scripts de instalação. Esses avisos podem ser ignorados: a instalação termina normalmente.
 
 A API sobe em `http://localhost:3001`.
 
