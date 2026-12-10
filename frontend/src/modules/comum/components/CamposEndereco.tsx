@@ -56,7 +56,6 @@ export default function CamposEndereco({ errosServidor }: { errosServidor?: stri
             id="endereco-numero"
             rotulo="Número"
             maxLength={10}
-            dica="Use S/N se não tiver."
             erro={erro?.numero?.message}
             {...register("endereco.numero")}
           />

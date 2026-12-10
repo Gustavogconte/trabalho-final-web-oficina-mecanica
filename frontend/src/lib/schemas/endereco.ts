@@ -10,17 +10,18 @@ export const enderecoSchema = z.object({
   cep: z
     .string()
     .trim()
-    .regex(/^\d{5}-?\d{3}$/, "Informe o CEP com 8 dígitos, como 85902-000")
+    .min(1, "Informe o CEP")
+    .regex(/^\d{5}-?\d{3}$/, "CEP inválido")
     .transform((cep) => cep.replace("-", "")),
   logradouro: z
     .string()
     .trim()
-    .min(3, "Informe a rua ou avenida")
+    .min(3, "Informe a rua")
     .max(150, "O logradouro pode ter no máximo 150 caracteres"),
   numero: z
     .string()
     .trim()
-    .min(1, "Informe o número (ou S/N)")
+    .min(1, "Informe o número")
     .max(10, "O número pode ter no máximo 10 caracteres"),
   complemento: z.string().trim().max(60, "O complemento pode ter no máximo 60 caracteres"),
   bairro: z
@@ -33,7 +34,7 @@ export const enderecoSchema = z.object({
     .trim()
     .min(2, "Informe a cidade")
     .max(80, "A cidade pode ter no máximo 80 caracteres"),
-  uf: z.enum(UFS, "Escolha o estado"),
+  uf: z.enum(UFS, "Escolha a UF"),
 })
 
 export type EnderecoForm = z.infer<typeof enderecoSchema>
