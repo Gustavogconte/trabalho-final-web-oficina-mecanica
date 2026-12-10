@@ -65,7 +65,7 @@ npm ci
 cp .env.example .env        # no Windows (cmd/PowerShell): copy .env.example .env
 ```
 
-Antes de continuar, abra o `.env` e troque o valor de `JWT_SECRET` por um texto longo e aleatório. O próprio `.env.example` mostra um comando para gerar um. Depois rode o seed e suba a API:
+Antes de continuar, abra o `.env`, troque o valor de `JWT_SECRET` por um texto longo e aleatório (o próprio `.env.example` mostra um comando para gerar um) e preencha `SEED_SENHA_ADMIN`, `SEED_SENHA_MECANICO` e `SEED_SENHA_CLIENTE` com as senhas dos usuários iniciais, de 8 a 72 caracteres. Depois rode o seed e suba a API:
 
 ```bash
 npm run seed
@@ -93,13 +93,15 @@ A aplicação abre em `http://localhost:3000`.
 
 `npm run seed` apaga o banco, recria as tabelas e grava usuários e atendimentos de exemplo. Pode ser rodado de novo sempre que quiser voltar ao estado inicial.
 
-| Papel | Nome | E-mail | Senha |
-|-------|------|--------|-------|
-| Administrador | Administrador da Oficina | `admin@oficina.test` | `Admin@123` |
-| Mecânico | Carlos Mecânico | `carlos@oficina.test` | `Mecanico@123` |
-| Mecânico | Paula Mecânica | `paula@oficina.test` | `Mecanico@123` |
-| Cliente | João Cliente | `joao@cliente.test` | `Cliente@123` |
-| Cliente | Maria Cliente | `maria@cliente.test` | `Cliente@123` |
+| Papel | Nome | Senha |
+|-------|------|-------|
+| Administrador | Administrador da Oficina | `SEED_SENHA_ADMIN` |
+| Mecânico | Carlos Mecânico | `SEED_SENHA_MECANICO` |
+| Mecânico | Paula Mecânica | `SEED_SENHA_MECANICO` |
+| Cliente | João Cliente | `SEED_SENHA_CLIENTE` |
+| Cliente | Maria Cliente | `SEED_SENHA_CLIENTE` |
+
+As senhas não ficam no repositório: cada uma é a que você definir no `.env` do back-end, na variável indicada. Os e-mails de acesso de cada usuário estão em `backend/src/seed.ts`.
 
 Cada cenário do seed deixa um requisito pronto para demonstrar:
 
@@ -135,6 +137,7 @@ Os valores de exemplo ficam em `backend/.env.example` e `frontend/.env.example`.
 | backend | `PORT` | Porta da API | `3001` |
 | backend | `DB_DATABASE` | Arquivo do banco SQLite, criado na pasta `backend` | `oficina.sqlite` |
 | backend | `JWT_SECRET` | Segredo que assina os tokens JWT | texto longo e aleatório |
+| backend | `SEED_SENHA_ADMIN`, `SEED_SENHA_MECANICO`, `SEED_SENHA_CLIENTE` | Senhas dos usuários iniciais criados pelo seed | de 8 a 72 caracteres |
 | backend | `CORS_ORIGIN` | Origens que podem chamar a API pelo navegador, separadas por vírgula | `http://localhost:3000` |
 | frontend | `API_URL` | Endereço da API, lido apenas no servidor do Next.js | `http://localhost:3001` |
 

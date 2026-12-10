@@ -398,13 +398,15 @@ Menu da área logada:
 
 `npm run seed` apaga o banco, recria as tabelas e grava os dados abaixo. Em produção, depois do build, use `npm run seed:prod` uma única vez.
 
-| Papel | Nome | E-mail | Senha |
-|---|---|---|---|
-| admin | Administrador da Oficina | `admin@oficina.test` | `Admin@123` |
-| mecanico | Carlos Mecânico | `carlos@oficina.test` | `Mecanico@123` |
-| mecanico | Paula Mecânica | `paula@oficina.test` | `Mecanico@123` |
-| cliente | João Cliente | `joao@cliente.test` | `Cliente@123` |
-| cliente | Maria Cliente | `maria@cliente.test` | `Cliente@123` |
+| Papel | Nome | Senha (variável do `.env`) |
+|---|---|---|
+| admin | Administrador da Oficina | `SEED_SENHA_ADMIN` |
+| mecanico | Carlos Mecânico | `SEED_SENHA_MECANICO` |
+| mecanico | Paula Mecânica | `SEED_SENHA_MECANICO` |
+| cliente | João Cliente | `SEED_SENHA_CLIENTE` |
+| cliente | Maria Cliente | `SEED_SENHA_CLIENTE` |
+
+As senhas não são versionadas: o seed lê cada uma do `.env` e para com erro se alguma estiver vazia. Os e-mails dos usuários ficam em `backend/src/seed.ts`.
 
 | Cenário | Situação | Requisito demonstrado |
 |---|---|---|
@@ -422,5 +424,6 @@ Menu da área logada:
 | backend | `PORT` | porta da API | `3001` |
 | backend | `DB_DATABASE` | arquivo do SQLite | `oficina.sqlite` |
 | backend | `JWT_SECRET` | segredo do token | texto longo e aleatório |
+| backend | `SEED_SENHA_ADMIN`, `SEED_SENHA_MECANICO`, `SEED_SENHA_CLIENTE` | senhas dos usuários do seed | de 8 a 72 caracteres |
 | backend | `CORS_ORIGIN` | origens liberadas, separadas por vírgula | `http://localhost:3000` |
 | frontend | `API_URL` | endereço da API, lido só no servidor | `http://localhost:3001` |

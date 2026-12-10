@@ -1,3 +1,4 @@
+import { ConfigService } from '@nestjs/config';
 import { NestFactory } from '@nestjs/core';
 import * as bcrypt from 'bcrypt';
 import { DataSource } from 'typeorm';
@@ -44,6 +45,21 @@ async function executar() {
     logger: ['error', 'warn'],
   });
   const banco = app.get(DataSource);
+  const config = app.get(ConfigService);
+
+  // as senhas dos usuários iniciais vêm do .env, que não vai para o repositório
+  function senhaDoEnv(variavel: string) {
+    const senha = config.get<string>(variavel);
+    if (!senha) {
+      throw new Error(
+        `Defina ${variavel} no arquivo .env antes de rodar o seed.`,
+      );
+    }
+    return senha;
+  }
+  const senhaAdmin = senhaDoEnv('SEED_SENHA_ADMIN');
+  const senhaMecanico = senhaDoEnv('SEED_SENHA_MECANICO');
+  const senhaCliente = senhaDoEnv('SEED_SENHA_CLIENTE');
 
   // apaga todas as tabelas e cria de novo, vazias
   await banco.synchronize(true);
@@ -69,31 +85,31 @@ async function executar() {
   await criarUsuario(
     'Administrador da Oficina',
     'admin@oficina.test',
-    'Admin@123',
+    senhaAdmin,
     'admin',
   );
   const carlos = await criarUsuario(
     'Carlos Mecânico',
     'carlos@oficina.test',
-    'Mecanico@123',
+    senhaMecanico,
     'mecanico',
   );
   const paula = await criarUsuario(
     'Paula Mecânica',
     'paula@oficina.test',
-    'Mecanico@123',
+    senhaMecanico,
     'mecanico',
   );
   const joao = await criarUsuario(
     'João Cliente',
     'joao@cliente.test',
-    'Cliente@123',
+    senhaCliente,
     'cliente',
   );
   const maria = await criarUsuario(
     'Maria Cliente',
     'maria@cliente.test',
-    'Cliente@123',
+    senhaCliente,
     'cliente',
   );
 

@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "Oficina Mec?nica ? Requisi??es da API",
-    "description": "Fluxo demonstrativo RF1?RF9 e erros. Execute em ordem ap?s npm run seed. O seed recria o banco; rode-o antes de repetir.",
+    "description": "Fluxo demonstrativo RF1?RF9 e erros. Execute em ordem ap?s npm run seed. O seed recria o banco; rode-o antes de repetir.\n\nAntes de rodar, preencha nas variáveis da coleção os e-mails e as senhas dos usuários do seed (os e-mails estão em backend/src/seed.ts e as senhas no .env do back-end) e uma senha de 8 a 72 caracteres em senhaNovoCliente.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "item": [
@@ -36,7 +36,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"email\": \"admin@oficina.test\",\n  \"senha\": \"Admin@123\"\n}",
+              "raw": "{\n  \"email\": \"{{emailAdmin}}\",\n  \"senha\": \"{{senhaAdmin}}\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -85,7 +85,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"email\": \"carlos@oficina.test\",\n  \"senha\": \"Mecanico@123\"\n}",
+              "raw": "{\n  \"email\": \"{{emailMecanico}}\",\n  \"senha\": \"{{senhaMecanico}}\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -134,7 +134,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"email\": \"joao@cliente.test\",\n  \"senha\": \"Cliente@123\"\n}",
+              "raw": "{\n  \"email\": \"{{emailCliente}}\",\n  \"senha\": \"{{senhaCliente}}\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -256,7 +256,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"nome\": \"Cliente de Teste\",\n  \"email\": \"novo@cliente.test\",\n  \"senha\": \"Cliente@123\"\n}",
+              "raw": "{\n  \"nome\": \"Cliente de Teste\",\n  \"email\": \"novo@cliente.test\",\n  \"senha\": \"{{senhaNovoCliente}}\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -304,7 +304,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"nome\": \"Cliente de Teste\",\n  \"email\": \"outro@cliente.test\",\n  \"senha\": \"Cliente@123\",\n  \"papel\": \"admin\"\n}",
+              "raw": "{\n  \"nome\": \"Cliente de Teste\",\n  \"email\": \"outro@cliente.test\",\n  \"senha\": \"{{senhaNovoCliente}}\",\n  \"papel\": \"admin\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -1880,6 +1880,34 @@
     },
     {
       "key": "dataHora",
+      "value": ""
+    },
+    {
+      "key": "emailAdmin",
+      "value": ""
+    },
+    {
+      "key": "senhaAdmin",
+      "value": ""
+    },
+    {
+      "key": "emailMecanico",
+      "value": ""
+    },
+    {
+      "key": "senhaMecanico",
+      "value": ""
+    },
+    {
+      "key": "emailCliente",
+      "value": ""
+    },
+    {
+      "key": "senhaCliente",
+      "value": ""
+    },
+    {
+      "key": "senhaNovoCliente",
       "value": ""
     }
   ]
