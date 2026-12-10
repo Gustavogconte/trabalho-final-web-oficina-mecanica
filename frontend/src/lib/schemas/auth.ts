@@ -24,7 +24,7 @@ export const usuarioSchema = usuarioSessaoSchema.extend({
 
 export type Usuario = z.infer<typeof usuarioSchema>
 
-const emailSchema = z
+export const emailSchema = z
   .string()
   .trim()
   .toLowerCase()
@@ -33,7 +33,7 @@ const emailSchema = z
   .pipe(z.email("Informe um e-mail válido"))
 
 /** A mesma regra da API para a senha, no cadastro e no login: de 8 a 72 caracteres. */
-const senhaSchema = z
+export const senhaSchema = z
   .string()
   .min(8, "A senha precisa ter ao menos 8 caracteres")
   .max(72, "A senha pode ter no máximo 72 caracteres")

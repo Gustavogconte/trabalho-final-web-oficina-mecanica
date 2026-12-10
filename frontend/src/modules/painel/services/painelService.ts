@@ -28,7 +28,7 @@ const MENU_POR_PAPEL: Record<Papel, ItemMenu[]> = {
     { rotulo: "Ordens de serviço", href: "/ordens-servico" },
     { rotulo: "Veículos", href: "/veiculos" },
     { rotulo: "Orçamentos", href: "/orcamentos" },
-    { rotulo: "Clientes", href: "/clientes" },
+    { rotulo: "Usuários", href: "/usuarios" },
     { rotulo: "Relatórios", href: "/relatorios" },
   ],
 }
@@ -98,6 +98,11 @@ const ATALHOS_POR_PAPEL: Record<Papel, Atalho[]> = {
       titulo: "Relatórios",
       descricao: "Números da oficina: atendimentos, orçamentos e equipe.",
       href: "/relatorios",
+    },
+    {
+      titulo: "Usuários",
+      descricao: "Cadastre mecânicos e administradores e desative contas.",
+      href: "/usuarios",
     },
     {
       titulo: "Clientes",

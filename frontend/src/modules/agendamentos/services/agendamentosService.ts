@@ -60,7 +60,7 @@ export async function listarVeiculosDoCliente() {
 /** Mecânicos, para o admin escolher o responsável ao confirmar. */
 export async function listarMecanicos() {
   const { itens } = await api(
-    `/usuarios?papel=mecanico&limite=${LIMITE_MAXIMO}`,
+    `/usuarios?papel=mecanico&ativo=true&limite=${LIMITE_MAXIMO}`,
     pessoasPaginadasSchema
   )
   return itens
