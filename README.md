@@ -148,7 +148,7 @@ Todas as respostas de sucesso vêm no formato `{ sucesso: true, dados }` e as de
 | Assunto | Rotas |
 |---------|-------|
 | Autenticação | `POST /auth/cadastro`, `POST /auth/login`, `GET /auth/perfil` |
-| Usuários | `GET /usuarios?papel=` (administrador) |
+| Usuários (administrador) | `GET /usuarios?papel=&ativo=`, `GET /usuarios/:id`, `POST /usuarios`, `PATCH /usuarios/:id`, `PATCH /usuarios/:id/status` |
 | Veículos | `GET /veiculos`, `POST /veiculos`, `GET /veiculos/:id`, `PATCH /veiculos/:id`, `DELETE /veiculos/:id`, `GET /veiculos/:id/historico` |
 | Agendamentos | `GET /agendamentos`, `POST /agendamentos`, `GET /agendamentos/:id`, `PATCH /agendamentos/:id/status` |
 | Ordens de serviço | `GET /ordens-servico`, `GET /ordens-servico/:id`, `POST /ordens-servico/:id/diagnosticos` (com até 3 fotos), `GET /ordens-servico/:id/fotos/:fotoId`, `PATCH /ordens-servico/:id/status` |
@@ -169,6 +169,7 @@ Os papéis, os dados de entrada, as validações e os códigos de erro de cada r
 - Guards globais: autenticação, papel (403 para quem não tem permissão) e limite de requisições (100 por minuto; login com 5 tentativas por minuto).
 - `helmet` nos cabeçalhos HTTP e CORS restrito às origens de `CORS_ORIGIN`.
 - Cada usuário só acessa os próprios dados: o recurso de outro cliente responde 404.
+- O administrador cria contas de mecânico, admin ou cliente e pode desativá-las. Conta desativada não entra mais, e o token que ela já tinha deixa de valer na hora, porque o `AuthGuard` confere no banco se o usuário continua ativo. O admin não desativa a própria conta, nem um mecânico com OS em andamento (409).
 - Fotos do diagnóstico: até 3 por diagnóstico, de até 2 MB, com o tipo conferido pelos bytes do arquivo (JPG, PNG ou WEBP). Ficam no banco, não numa pasta pública, e só abrem para quem pode ver a OS.
 
 ## Deploy

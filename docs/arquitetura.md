@@ -36,7 +36,7 @@ backend/src/
                    papeis.guard.ts, publico.decorator.ts, papeis.decorator.ts,
                    usuario-atual.decorator.ts, auth.excecoes.ts, dto/
   usuarios/        usuario.entity.ts, usuarios.module.ts, usuarios.controller.ts,
-                   usuarios.service.ts, usuarios.repository.ts
+                   usuarios.service.ts, usuarios.repository.ts, usuarios.excecoes.ts, dto/
   veiculos/        veiculo.entity.ts, veiculos.module.ts, veiculos.controller.ts,
                    veiculos.service.ts, veiculos.repository.ts, veiculos.excecoes.ts, dto/
   agendamentos/    agendamento.entity.ts e os mesmos arquivos do assunto
@@ -82,7 +82,7 @@ frontend/src/
 - O SQLite não tem `ILike`: buscas usam `Like`.
 - Senha com bcrypt custo 10, coluna `select: false`, nunca devolvida no JSON.
 - JWT com `sub`, `email` e `papel`, validade de 1h, segredo em `JWT_SECRET`, registrado com `JwtModule.registerAsync` e `ConfigService`.
-- Guards globais nesta ordem: `ThrottlerGuard`, `AuthGuard`, `PapeisGuard`. Rotas abertas usam `@Publico()`; rotas restritas usam `@Papeis(...)`. O usuário logado chega ao controller por `@UsuarioAtual()`, no formato `{ id, email, papel }`.
+- Guards globais nesta ordem: `ThrottlerGuard`, `AuthGuard`, `PapeisGuard`. Rotas abertas usam `@Publico()`; rotas restritas usam `@Papeis(...)`. O usuário logado chega ao controller por `@UsuarioAtual()`, no formato `{ id, email, papel }`. Depois de validar o token, o `AuthGuard` busca o usuário no banco: se ele não existe mais ou foi desativado, responde 401 na hora, sem esperar o token expirar.
 - Entidades carregadas pelo padrão `**/*.entity{.ts,.js}`. `synchronize: true` só quando `NODE_ENV` não é `production`.
 - O middleware de log registra método, rota, status e tempo. Nunca registra o corpo da requisição.
 
@@ -146,6 +146,7 @@ Os valores possíveis de cada enum ficam em constantes exportadas pelo arquivo d
 | `senha` | texto | hash bcrypt, `select: false` |
 | `telefone` | texto (20) ou nulo | |
 | `papel` | `cliente`, `mecanico`, `admin` | padrão `cliente` |
+| `ativo` | booleano | padrão `true`; conta desativada não entra |
 
 ### Veiculo (`veiculos`)
 
@@ -279,6 +280,9 @@ Todas ficam nos services.
 10. Só o cliente dono responde ao orçamento, e uma única vez (`OrcamentoJaRespondidoException`, 409). Resposta e mudança da OS na mesma transação.
 11. A execução só começa com orçamento aprovado (409).
 12. Qualquer transição fora dos fluxos da seção 7 responde 409.
+13. Só o admin cria usuários pelo painel e escolhe o papel (`cliente`, `mecanico` ou `admin`). E-mail duplicado responde 409. Na edição só mudam `nome` e `telefone`; o papel não muda (400).
+14. Conta desativada não faz login (401 "Conta desativada", só depois da senha certa) e o token dela deixa de valer. O admin não desativa a própria conta e não desativa mecânico com OS em andamento (`aberta` até `em_execucao`), ambos 409. Desativar não apaga nada: o histórico continua.
+15. Confirmar agendamento exige mecânico ativo (400 se estiver desativado).
 
 ## 9. Formato das respostas
 
@@ -327,7 +331,11 @@ Papéis: **público** (sem token), **logado** (qualquer papel), `cliente`, `meca
 | POST | `/auth/cadastro` | público | `{ nome, email, senha, telefone? }` | 201, usuário sem senha | 400, 409 |
 | POST | `/auth/login` | público | `{ email, senha }` | 200, `{ token, usuario: { id, nome, email, papel } }` | 400, 401, 429 |
 | GET | `/auth/perfil` | logado | | 200, usuário logado | 401 |
-| GET | `/usuarios` | admin | `?papel&pagina&limite` | 200, lista paginada | 401, 403 |
+| GET | `/usuarios` | admin | `?papel&ativo&pagina&limite` | 200, lista paginada | 400, 401, 403 |
+| GET | `/usuarios/:id` | admin | | 200, usuário sem senha | 401, 403, 404 |
+| POST | `/usuarios` | admin | `{ nome, email, senha, telefone?, papel }` | 201, usuário sem senha | 400, 401, 403, 409 |
+| PATCH | `/usuarios/:id` | admin | `{ nome?, telefone? }` (telefone vazio apaga) | 200, usuário atualizado | 400, 401, 403, 404 |
+| PATCH | `/usuarios/:id/status` | admin | `{ ativo }` | 200, usuário atualizado | 400, 401, 403, 404, 409 |
 
 Validação: `nome` de 3 a 100 caracteres, `email` válido, `senha` de 8 a 72, `telefone` até 20.
 
@@ -406,14 +414,17 @@ Validação: de 1 a 30 itens; `tipo` é `peca` ou `servico`; `descricao` de 2 a 
 | `/orcamentos/[id]` | dono, mecânico responsável, admin | detalhe com itens; cliente aprova ou rejeita |
 | `/relatorios` | admin, mecânico | admin: números da oficina e desempenho da equipe; mecânico: "Meu desempenho" e a fila de trabalho |
 | `/clientes` | admin | lista de clientes com contato, veículos e atendimentos |
+| `/usuarios` | admin | todos os usuários, com abas por papel e situação (ativo ou desativado) |
+| `/usuarios/novo` | admin | cria cliente, mecânico ou admin |
+| `/usuarios/[id]` | admin | edita nome e telefone, desativa ou reativa a conta (com confirmação) |
 
 Menu da área logada:
 
 | Papel | Itens |
 |---|---|
 | cliente | Painel, Meus veículos, Agendamentos, Orçamentos, Ordens de serviço |
-| mecanico | Painel, Ordens de serviço, Orçamentos |
-| admin | Painel, Agendamentos, Ordens de serviço, Veículos, Orçamentos |
+| mecanico | Painel, Ordens de serviço, Orçamentos, Meu desempenho |
+| admin | Painel, Agendamentos, Ordens de serviço, Veículos, Orçamentos, Usuários, Relatórios |
 
 ## 12. Dados de exemplo (seed)
 
