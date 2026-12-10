@@ -88,7 +88,7 @@ export default function CadastroForm() {
         rotulo="Senha"
         type="password"
         autoComplete="new-password"
-        dica="De 8 a 72 caracteres."
+        dica="Mínimo de 8 caracteres."
         erro={errors.senha?.message ?? estado.erros?.senha?.[0]}
         {...register("senha")}
       />

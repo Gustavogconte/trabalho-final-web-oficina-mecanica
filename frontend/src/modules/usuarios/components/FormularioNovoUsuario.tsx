@@ -42,7 +42,7 @@ export default function FormularioNovoUsuario() {
       </div>
       {papel === "cliente" && <CamposEndereco errosServidor={estado.erros?.endereco} />}
       <div className="grid gap-5 sm:grid-cols-2">
-        <Campo id="senha" rotulo="Senha inicial" type="password" autoComplete="new-password" dica="De 8 a 72 caracteres. Passe para a pessoa por um canal seguro." erro={erro("senha")} {...register("senha")} />
+        <Campo id="senha" rotulo="Senha inicial" type="password" autoComplete="new-password" dica="Mínimo de 8 caracteres. Passe para a pessoa por um canal seguro." erro={erro("senha")} {...register("senha")} />
         <Campo id="confirmacaoSenha" rotulo="Confirme a senha" type="password" autoComplete="new-password" erro={erro("confirmacaoSenha")} {...register("confirmacaoSenha")} />
       </div>
       <Botao type="submit" carregando={pendente} rotuloCarregando="Cadastrando...">Cadastrar usuário</Botao>

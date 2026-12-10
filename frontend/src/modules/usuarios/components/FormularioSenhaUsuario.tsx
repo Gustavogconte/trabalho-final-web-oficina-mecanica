@@ -23,7 +23,7 @@ export default function FormularioSenhaUsuario({ id }: { id: number }) {
   return <form onSubmit={submeter} noValidate className="space-y-5">
     {estado.mensagem && <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-800">{estado.mensagem}</p>}
     <div className="grid gap-5 sm:grid-cols-2">
-      <Campo id="senha" rotulo="Nova senha" type="password" autoComplete="new-password" dica="De 8 a 72 caracteres. Passe para a pessoa por um canal seguro." erro={erro("senha")} {...register("senha")} />
+      <Campo id="senha" rotulo="Nova senha" type="password" autoComplete="new-password" dica="Mínimo de 8 caracteres. Passe para a pessoa por um canal seguro." erro={erro("senha")} {...register("senha")} />
       <Campo id="confirmacaoSenha" rotulo="Confirme a nova senha" type="password" autoComplete="new-password" erro={erro("confirmacaoSenha")} {...register("confirmacaoSenha")} />
     </div>
     <Botao type="submit" carregando={pendente} rotuloCarregando="Salvando...">Definir nova senha</Botao>
