@@ -30,6 +30,8 @@ export type CampoTextoProps = ComponentProps<"input"> & {
   rotulo: string
   erro?: string
   dica?: string
+  /** Elemento dentro do campo, à direita (o botão de mostrar a senha). */
+  fim?: ReactNode
 }
 
 export interface MensagemFormularioProps {

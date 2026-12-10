@@ -8,6 +8,7 @@ import { type LoginEntrada, loginSchema } from "@/lib/schemas/auth"
 import { entrar } from "../services/authService"
 import { LoginFormProps } from "../types/auth"
 import BotaoEnviar from "./BotaoEnviar"
+import CampoSenha from "./CampoSenha"
 import CampoTexto from "./CampoTexto"
 import MensagemFormulario from "./MensagemFormulario"
 
@@ -43,10 +44,9 @@ export default function LoginForm({ destino }: LoginFormProps) {
         {...register("email")}
       />
 
-      <CampoTexto
+      <CampoSenha
         id="senha"
         rotulo="Senha"
-        type="password"
         autoComplete="current-password"
         erro={errors.senha?.message ?? estado.erros?.senha?.[0]}
         {...register("senha")}
