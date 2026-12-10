@@ -12,7 +12,10 @@ function traduzirErroDeUpload(mensagem: string) {
   if (mensagem === 'File too large') {
     return 'Cada foto pode ter no máximo 2 MB';
   }
-  if (mensagem.startsWith('Unexpected file field') || mensagem === 'Too many files') {
+  if (
+    mensagem.startsWith('Unexpected file field') ||
+    mensagem === 'Too many files'
+  ) {
     return 'Envie no máximo 3 fotos, no campo "fotos"';
   }
   return mensagem;
