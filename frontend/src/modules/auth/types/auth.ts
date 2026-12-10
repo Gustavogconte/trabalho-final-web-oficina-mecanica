@@ -10,6 +10,11 @@ export interface LoginFormProps {
   destino?: string
 }
 
+export interface SessaoAtivaProps {
+  /** Nome de quem já está logado. */
+  nome: string
+}
+
 export interface MolduraAuthProps {
   titulo: string
   descricao: string
