@@ -51,6 +51,28 @@ async function criarErro(resposta: Response) {
   return new ApiError(resposta.status, mensagem)
 }
 
+async function cabecalhoToken(): Promise<Record<string, string>> {
+  const token = (await cookies()).get(COOKIE_TOKEN)?.value
+  return token ? { Authorization: `Bearer ${token}` } : {}
+}
+
+/**
+ * Busca um arquivo da API (como a foto do diagnóstico), com o token do cookie.
+ * Devolve a Response crua: quem chama repassa o corpo e o Content-Type ao navegador.
+ */
+export async function apiArquivo(caminho: string): Promise<Response> {
+  let resposta: Response
+  try {
+    resposta = await fetch(montarUrl(caminho), { headers: await cabecalhoToken(), cache: "no-store" })
+  } catch {
+    throw new ApiError(503, "Não foi possível conectar à API. Verifique se ela está em execução.")
+  }
+  if (!resposta.ok) {
+    throw await criarErro(resposta)
+  }
+  return resposta
+}
+
 /**
  * Chama a API NestJS a partir do servidor do Next (Server Components e Server Actions).
  * Devolve `dados` já validado pelo schema; lança ApiError quando a resposta não é ok.
@@ -63,15 +85,14 @@ export async function api<T>(
 ): Promise<T> {
   const { metodo = "GET", corpo, autenticado = true } = opcoes
 
+  // FormData (upload de arquivos): o fetch monta sozinho o multipart/form-data com o boundary
+  const formulario = corpo instanceof FormData
   const cabecalhos: Record<string, string> = { Accept: "application/json" }
-  if (corpo !== undefined) {
+  if (corpo !== undefined && !formulario) {
     cabecalhos["Content-Type"] = "application/json"
   }
   if (autenticado) {
-    const token = (await cookies()).get(COOKIE_TOKEN)?.value
-    if (token) {
-      cabecalhos.Authorization = `Bearer ${token}`
-    }
+    Object.assign(cabecalhos, await cabecalhoToken())
   }
 
   let resposta: Response
@@ -79,7 +100,7 @@ export async function api<T>(
     resposta = await fetch(montarUrl(caminho), {
       method: metodo,
       headers: cabecalhos,
-      body: corpo === undefined ? undefined : JSON.stringify(corpo),
+      body: corpo === undefined ? undefined : formulario ? corpo : JSON.stringify(corpo),
       cache: "no-store",
     })
   } catch {

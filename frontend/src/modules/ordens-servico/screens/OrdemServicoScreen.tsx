@@ -6,6 +6,7 @@ import { buscarOrdemServico } from "../services/ordensServicoService"
 import BotoesStatus from "../components/BotoesStatus"
 import FormularioDiagnostico from "../components/FormularioDiagnostico"
 import FormularioOrcamento from "../components/FormularioOrcamento"
+import ListaDiagnosticos from "../components/ListaDiagnosticos"
 
 export default async function OrdemServicoScreen({ id }: { id: number }) {
   const usuario = await exigirUsuario("cliente", "mecanico", "admin")
@@ -26,7 +27,7 @@ export default async function OrdemServicoScreen({ id }: { id: number }) {
       <p className="mt-1 text-sm text-zinc-700">Aberta em {formatarData(ordem.criadoEm)}{ordem.concluidaEm ? ` · concluída em ${formatarData(ordem.concluidaEm)}` : ""}</p>
     </Cartao>
     <Cartao titulo="Diagnósticos">
-      {ordem.diagnosticos.length ? <ul className="space-y-3">{ordem.diagnosticos.map((d) => <li key={d.id} className="rounded-xl bg-zinc-50 p-4"><p className="font-medium">{d.descricao}</p><p className="mt-1 text-sm text-zinc-700">Serviços necessários: {d.servicosNecessarios}</p><p className="mt-2 text-xs text-zinc-500">{formatarDataHora(d.criadoEm)}</p></li>)}</ul> : <p className="text-sm text-zinc-600">Nenhum diagnóstico registrado.</p>}
+      <ListaDiagnosticos ordemId={id} diagnosticos={ordem.diagnosticos} />
     </Cartao>
     {mecanico && ["aberta", "em_diagnostico"].includes(ordem.status) && <FormularioDiagnostico id={id} />}
     {mecanico && ordem.status === "em_diagnostico" && !ordem.orcamento && ordem.diagnosticos.length > 0 && <FormularioOrcamento id={id} />}

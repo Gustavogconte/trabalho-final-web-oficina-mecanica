@@ -9,6 +9,8 @@ export const filtroOrdemSchema = z.object({
 })
 export const diagnosticoSchema = z.object({
   id: z.number().int(), descricao: z.string(), servicosNecessarios: z.string(), criadoEm: z.string(),
+  // das fotos a API manda só o id; a imagem sai pela rota /ordens-servico/:id/fotos/:fotoId
+  fotos: z.array(z.object({ id: z.number().int() })),
 })
 export const itemOrdemOrcamentoSchema = z.object({
   id: z.number().int(), tipo: z.enum(["peca", "servico"]), descricao: z.string(),
@@ -50,6 +52,16 @@ export const diagnosticoFormSchema = z.object({
     .max(1000, "Os serviços necessários podem ter no máximo 1000 caracteres"),
 })
 export type DiagnosticoForm = z.infer<typeof diagnosticoFormSchema>
+// fotos do diagnóstico: os mesmos limites da API (até 3, JPG/PNG/WEBP, até 2 MB cada)
+export const MAXIMO_FOTOS = 3
+export const TIPOS_FOTO = ["image/jpeg", "image/png", "image/webp"]
+export const fotosDiagnosticoSchema = z
+  .array(
+    z.file("Selecione um arquivo de imagem")
+      .mime(TIPOS_FOTO, "Envie fotos JPG, PNG ou WEBP")
+      .max(2 * 1024 * 1024, "Cada foto pode ter no máximo 2 MB"),
+  )
+  .max(MAXIMO_FOTOS, "Envie no máximo 3 fotos")
 // campo numérico vazio chega como NaN: o error do coerce vira "Informe ..."
 export const itemOrcamentoFormSchema = z.object({
   tipo: z.enum(["peca", "servico"], "Escolha se o item é peça ou serviço"),

@@ -2,6 +2,7 @@ import { notFound } from "next/navigation"
 import { exigirUsuario } from "@/lib/sessao"
 import { BadgeStatus, Cartao } from "@/modules/comum"
 import { formatarDataHora, formatarMoeda } from "@/lib/formatadores"
+import { buscarOrdemServico, ListaDiagnosticos } from "@/modules/ordens-servico"
 import { buscarOrcamento } from "../services/orcamentosService"
 import BotoesResposta from "./BotoesResposta"
 
@@ -9,9 +10,14 @@ export default async function OrcamentoDetalheScreen({ id }: { id: number }) {
   const usuario = await exigirUsuario("cliente", "mecanico", "admin")
   const orcamento = await buscarOrcamento(id)
   if (!orcamento) notFound()
+  // os diagnósticos (com as fotos) ficam na OS: quem vê o orçamento também pode ver a OS dele
+  const ordem = await buscarOrdemServico(orcamento.ordemServico.id)
   const doDono = usuario.papel === "cliente"
   return <div className="mx-auto w-full max-w-3xl space-y-5 px-4 py-8 sm:px-6">
     <header><p className="text-sm font-semibold uppercase tracking-wide text-orange-700">Orçamento #{orcamento.id}</p><h1 className="mt-1 text-3xl font-bold text-zinc-950">Detalhes do orçamento</h1></header>
+    {ordem && <Cartao titulo="O que o mecânico constatou" descricao="Diagnósticos e fotos que justificam este orçamento.">
+      <ListaDiagnosticos ordemId={ordem.id} diagnosticos={ordem.diagnosticos} />
+    </Cartao>}
     <Cartao titulo={`${orcamento.ordemServico.veiculo.marca} ${orcamento.ordemServico.veiculo.modelo}`} descricao={`Ordem de serviço #${orcamento.ordemServico.id}`}>
       <div className="flex flex-wrap items-center justify-between gap-3"><BadgeStatus status={orcamento.status} /><strong className="text-xl">{formatarMoeda(orcamento.valorTotal)}</strong></div>
       {orcamento.observacao && <p className="mt-4 text-sm text-zinc-700">{orcamento.observacao}</p>}

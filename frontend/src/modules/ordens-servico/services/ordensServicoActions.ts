@@ -4,17 +4,28 @@ import { redirect } from "next/navigation"
 import { z } from "zod"
 import { type EstadoAcao, falhaDaApi, falhaDeValidacao } from "@/lib/acoes"
 import { api } from "@/lib/api"
-import { diagnosticoFormSchema, diagnosticoSchema, ordemServicoSchema, orcamentoFormSchema } from "@/lib/schemas/ordens-servico"
+import { diagnosticoFormSchema, diagnosticoSchema, fotosDiagnosticoSchema, ordemServicoSchema, orcamentoFormSchema } from "@/lib/schemas/ordens-servico"
 
 const idSchema = z.number().int().positive()
 
-export async function registrarDiagnostico(id: number, _estado: EstadoAcao, dados: unknown): Promise<EstadoAcao> {
+// recebe FormData por causa das fotos: texto e arquivos são validados de novo aqui, no servidor
+export async function registrarDiagnostico(id: number, _estado: EstadoAcao, dados: FormData): Promise<EstadoAcao> {
   const validId = idSchema.safeParse(id)
-  const validacao = diagnosticoFormSchema.safeParse(dados)
+  const validacao = diagnosticoFormSchema.safeParse({
+    descricao: dados.get("descricao"),
+    servicosNecessarios: dados.get("servicosNecessarios"),
+  })
+  const fotos = fotosDiagnosticoSchema.safeParse(dados.getAll("fotos"))
   if (!validId.success) return { ok: false, mensagem: "Ordem de serviço inválida." }
   if (!validacao.success) return falhaDeValidacao(validacao.error)
+  if (!fotos.success) return { ok: false, mensagem: fotos.error.issues[0].message }
+
+  const corpo = new FormData()
+  corpo.append("descricao", validacao.data.descricao)
+  corpo.append("servicosNecessarios", validacao.data.servicosNecessarios)
+  fotos.data.forEach((foto) => corpo.append("fotos", foto, foto.name))
   try {
-    await api(`/ordens-servico/${validId.data}/diagnosticos`, diagnosticoSchema, { metodo: "POST", corpo: validacao.data })
+    await api(`/ordens-servico/${validId.data}/diagnosticos`, diagnosticoSchema, { metodo: "POST", corpo })
   } catch (erro) { return falhaDaApi(erro) }
   redirect(`/ordens-servico/${validId.data}?aviso=diagnostico`)
 }

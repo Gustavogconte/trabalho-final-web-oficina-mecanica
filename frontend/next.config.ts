@@ -6,6 +6,12 @@ const nextConfig: NextConfig = {
   turbopack: {
     root: __dirname,
   },
+  experimental: {
+    serverActions: {
+      // padrão é 1 MB; o diagnóstico leva até 3 fotos de 2 MB, além do texto
+      bodySizeLimit: "7mb",
+    },
+  },
 }
 
 export default nextConfig
