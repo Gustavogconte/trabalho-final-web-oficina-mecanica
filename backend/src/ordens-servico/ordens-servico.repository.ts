@@ -1,11 +1,18 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { DataSource, FindOptionsWhere, In, Repository } from 'typeorm';
+import {
+  DataSource,
+  DeepPartial,
+  FindOptionsWhere,
+  In,
+  Repository,
+} from 'typeorm';
 import {
   Agendamento,
   StatusAgendamento,
 } from '../agendamentos/agendamento.entity';
 import { Diagnostico } from './diagnostico.entity';
+import { FotoDiagnostico } from './foto-diagnostico.entity';
 import { ListarOrdensServicoQueryDto } from './dto/listar-ordens-servico-query.dto';
 import { OrdemServico, StatusOrdemServico } from './ordem-servico.entity';
 
@@ -19,6 +26,8 @@ export class OrdensServicoRepository {
     private readonly repositorio: Repository<OrdemServico>,
     @InjectRepository(Diagnostico)
     private readonly diagnosticos: Repository<Diagnostico>,
+    @InjectRepository(FotoDiagnostico)
+    private readonly fotos: Repository<FotoDiagnostico>,
     // o agendamento é de outro assunto: aqui ele só acompanha o status da OS
     @InjectRepository(Agendamento)
     private readonly agendamentos: Repository<Agendamento>,
@@ -34,12 +43,13 @@ export class OrdensServicoRepository {
         veiculo: { cliente: true },
         agendamento: true,
         mecanico: true,
-        diagnosticos: true,
+        // as fotos vêm sem os bytes (select: false): só id, para montar o link
+        diagnosticos: { fotos: true },
         orcamento: { itens: true },
       },
       // diagnósticos e itens na ordem em que foram feitos
       order: {
-        diagnosticos: { criadoEm: 'ASC', id: 'ASC' },
+        diagnosticos: { criadoEm: 'ASC', id: 'ASC', fotos: { id: 'ASC' } },
         orcamento: { itens: { id: 'ASC' } },
       },
       withDeleted: true,
@@ -74,7 +84,8 @@ export class OrdensServicoRepository {
   // o diagnóstico e a mudança de status da OS entram juntos, ou nenhum dos dois
   registrarDiagnostico(
     ordemServicoId: number,
-    dados: Partial<Diagnostico>,
+    // DeepPartial: as fotos chegam sem id, o save grava junto (cascade insert)
+    dados: DeepPartial<Diagnostico>,
     novoStatus: StatusOrdemServico,
   ) {
     return this.dataSource.transaction(async (manager) => {
@@ -91,6 +102,14 @@ export class OrdensServicoRepository {
       return diagnosticos.save(
         diagnosticos.create({ ...dados, ordemServicoId }),
       );
+    });
+  }
+
+  // a foto só é achada se pertencer a um diagnóstico desta OS; aqui os bytes vêm junto
+  buscarFoto(ordemServicoId: number, fotoId: number) {
+    return this.fotos.findOne({
+      where: { id: fotoId, diagnostico: { ordemServicoId } },
+      select: { id: true, tipo: true, dados: true },
     });
   }
 

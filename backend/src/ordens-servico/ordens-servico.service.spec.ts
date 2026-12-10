@@ -1,9 +1,11 @@
 import { ForbiddenException } from '@nestjs/common';
 import type { UsuarioLogado } from '../auth/usuario-atual.decorator';
+import type { Diagnostico } from './diagnostico.entity';
 import type { CriarDiagnosticoDto } from './dto/criar-diagnostico.dto';
 import type { OrdemServico } from './ordem-servico.entity';
 import {
   DiagnosticoForaDeHoraException,
+  FotoInvalidaException,
   OrcamentoNaoAprovadoException,
   OrdemServicoNaoEncontradaException,
   TransicaoStatusInvalidaException,
@@ -81,6 +83,45 @@ describe('OrdensServicoService', () => {
       } as CriarDiagnosticoDto),
     ).rejects.toBeInstanceOf(OrdemServicoNaoEncontradaException);
     expect(repository.registrarDiagnostico).not.toHaveBeenCalled();
+  });
+
+  it('recusa foto que não é imagem, mesmo com extensão de imagem', async () => {
+    repository.buscarPorId.mockResolvedValue(ordem());
+    const falsa = Buffer.from('<script>alert(1)</script>');
+    await expect(
+      service.registrarDiagnostico(
+        12,
+        mecanico,
+        { descricao: 'Falha no motor' } as CriarDiagnosticoDto,
+        [{ buffer: falsa, size: falsa.length }],
+      ),
+    ).rejects.toBeInstanceOf(FotoInvalidaException);
+    expect(repository.registrarDiagnostico).not.toHaveBeenCalled();
+  });
+
+  it('grava a foto com o tipo lido dos bytes e não devolve os bytes', async () => {
+    repository.buscarPorId.mockResolvedValue(ordem());
+    const png = Buffer.from([
+      0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0,
+    ]);
+    repository.registrarDiagnostico.mockResolvedValue({
+      id: 3,
+      fotos: [{ id: 7, tipo: 'image/png', dados: png }],
+    } as unknown as Diagnostico);
+
+    const resposta = await service.registrarDiagnostico(
+      12,
+      mecanico,
+      { descricao: 'Falha no motor' } as CriarDiagnosticoDto,
+      [{ buffer: png, size: png.length }],
+    );
+
+    expect(repository.registrarDiagnostico).toHaveBeenCalledWith(
+      12,
+      expect.objectContaining({ fotos: [{ tipo: 'image/png', dados: png }] }),
+      'em_diagnostico',
+    );
+    expect(resposta.fotos).toEqual([{ id: 7 }]);
   });
 
   it('valida a transição antes da regra do orçamento aprovado', async () => {

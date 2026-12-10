@@ -7,10 +7,18 @@ import {
   StatusAlteravel,
 } from './dto/atualizar-status-ordem-servico.dto';
 import { CriarDiagnosticoDto } from './dto/criar-diagnostico.dto';
+import {
+  ArquivoEnviado,
+  MAXIMO_FOTOS,
+  TAMANHO_MAXIMO_FOTO,
+  tipoDaImagem,
+} from './fotos';
 import { ListarOrdensServicoQueryDto } from './dto/listar-ordens-servico-query.dto';
 import { OrdemServico, StatusOrdemServico } from './ordem-servico.entity';
 import {
   DiagnosticoForaDeHoraException,
+  FotoInvalidaException,
+  FotoNaoEncontradaException,
   OrcamentoNaoAprovadoException,
   OrdemServicoNaoEncontradaException,
   TransicaoStatusInvalidaException,
@@ -87,9 +95,21 @@ export class OrdensServicoService {
     id: number,
     usuario: UsuarioLogado,
     dto: CriarDiagnosticoDto,
+    arquivos: ArquivoEnviado[] = [],
   ) {
     if (usuario.papel !== 'mecanico') {
       throw new ForbiddenException();
+    }
+    // o tipo vem dos bytes do arquivo, não do nome nem do que o navegador diz
+    const fotos = arquivos.map((arquivo) => {
+      const tipo = tipoDaImagem(arquivo.buffer);
+      if (!tipo || arquivo.size > TAMANHO_MAXIMO_FOTO) {
+        throw new FotoInvalidaException();
+      }
+      return { tipo, dados: arquivo.buffer };
+    });
+    if (fotos.length > MAXIMO_FOTOS) {
+      throw new FotoInvalidaException();
     }
     const ordem = await this.buscarComAcesso(id, usuario);
     if (ordem.status !== 'aberta' && ordem.status !== 'em_diagnostico') {
@@ -100,13 +120,30 @@ export class OrdensServicoService {
     const novoStatus = ordem.status === 'aberta' ? 'em_diagnostico' : undefined;
     const diagnostico = await this.ordensServicoRepository.registrarDiagnostico(
       ordem.id,
-      dto,
+      { ...dto, fotos },
       novoStatus ?? ordem.status,
     );
     if (!diagnostico) {
       throw new DiagnosticoForaDeHoraException();
     }
-    return diagnostico;
+    // os bytes não voltam no JSON: das fotos vai só o id
+    return {
+      ...diagnostico,
+      fotos: diagnostico.fotos.map((foto) => ({ id: foto.id })),
+    };
+  }
+
+  // a foto segue a mesma regra da OS: mecânico responsável, dono do veículo e admin
+  async buscarFoto(id: number, fotoId: number, usuario: UsuarioLogado) {
+    const ordem = await this.buscarComAcesso(id, usuario);
+    const foto = await this.ordensServicoRepository.buscarFoto(
+      ordem.id,
+      fotoId,
+    );
+    if (!foto) {
+      throw new FotoNaoEncontradaException();
+    }
+    return foto;
   }
 
   async mudarStatus(
