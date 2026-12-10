@@ -374,6 +374,13 @@ Validação: `descricao` e `servicosNecessarios` de 5 a 1000 caracteres.
 | GET | `/orcamentos/:id` | dono do veículo, mecânico responsável, admin | | 200, com itens e `ordemServico` com o veículo | 404 |
 | PATCH | `/orcamentos/:id/resposta` | dono do veículo | `{ decisao: "aprovado" \| "rejeitado" }` | 200 | 400, 404, 409 |
 
+### Relatórios (`relatorios`, só leitura)
+
+| Método | Rota | Quem | Entrada | Sucesso | Erros |
+|---|---|---|---|---|---|
+| GET | `/relatorios/resumo` | admin, mecânico | | 200; admin: `escopo: "oficina"`, OS, orçamentos e agendamentos por status, valor aprovado e pendente, taxa de aprovação, concluídas no mês, totais e desempenho por mecânico. Mecânico: `escopo: "mecanico"`, os mesmos números só das OS dele e a `fila` (próximas 5 OS pela data do agendamento) | 401, 403 |
+| GET | `/relatorios/clientes` | admin | `?pagina&limite` | 200, paginada; cada cliente com contato, `veiculos` (ativos) e `atendimentos` (OS) | 400, 401, 403 |
+
 Validação: de 1 a 30 itens; `tipo` é `peca` ou `servico`; `descricao` de 2 a 150 caracteres; `observacao` até 500.
 
 ## 11. Páginas do front-end
@@ -397,6 +404,8 @@ Validação: de 1 a 30 itens; `tipo` é `peca` ou `servico`; `descricao` de 2 a 
 | `/ordens-servico/[id]` | mecânico responsável, dono, admin | detalhe; mecânico registra diagnóstico, monta orçamento e muda o status |
 | `/orcamentos` | logado | lista conforme o papel |
 | `/orcamentos/[id]` | dono, mecânico responsável, admin | detalhe com itens; cliente aprova ou rejeita |
+| `/relatorios` | admin, mecânico | admin: números da oficina e desempenho da equipe; mecânico: "Meu desempenho" e a fila de trabalho |
+| `/clientes` | admin | lista de clientes com contato, veículos e atendimentos |
 
 Menu da área logada:
 

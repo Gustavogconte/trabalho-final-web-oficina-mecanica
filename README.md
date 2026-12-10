@@ -153,6 +153,7 @@ Todas as respostas de sucesso vêm no formato `{ sucesso: true, dados }` e as de
 | Agendamentos | `GET /agendamentos`, `POST /agendamentos`, `GET /agendamentos/:id`, `PATCH /agendamentos/:id/status` |
 | Ordens de serviço | `GET /ordens-servico`, `GET /ordens-servico/:id`, `POST /ordens-servico/:id/diagnosticos` (com até 3 fotos), `GET /ordens-servico/:id/fotos/:fotoId`, `PATCH /ordens-servico/:id/status` |
 | Orçamentos | `GET /orcamentos`, `POST /orcamentos`, `GET /orcamentos/:id`, `PATCH /orcamentos/:id/resposta` |
+| Relatórios | `GET /relatorios/resumo` (admin vê a oficina; mecânico, o próprio desempenho), `GET /relatorios/clientes` (admin) |
 
 Os papéis, os dados de entrada, as validações e os códigos de erro de cada rota estão na seção 10 de [docs/arquitetura.md](docs/arquitetura.md).
 
