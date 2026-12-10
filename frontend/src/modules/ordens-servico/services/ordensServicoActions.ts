@@ -7,6 +7,7 @@ import { api } from "@/lib/api"
 import { diagnosticoFormSchema, diagnosticoSchema, fotosDiagnosticoSchema, ordemServicoSchema, orcamentoFormSchema } from "@/lib/schemas/ordens-servico"
 
 const idSchema = z.number().int().positive()
+const destinoSchema = z.enum(["em_diagnostico", "em_execucao", "concluida", "cancelada"])
 
 // recebe FormData por causa das fotos: texto e arquivos são validados de novo aqui, no servidor
 export async function registrarDiagnostico(id: number, _estado: EstadoAcao, dados: FormData): Promise<EstadoAcao> {
@@ -30,11 +31,13 @@ export async function registrarDiagnostico(id: number, _estado: EstadoAcao, dado
   redirect(`/ordens-servico/${validId.data}?aviso=diagnostico`)
 }
 
-export async function mudarStatusOrdem(id: number, status: "em_diagnostico" | "em_execucao" | "concluida" | "cancelada"): Promise<EstadoAcao> {
+// usada com useActionState: o redirect no fim só funciona se o cliente não capturar o erro dele
+export async function mudarStatusOrdem(id: number, _estado: EstadoAcao, status: unknown): Promise<EstadoAcao> {
   const validId = idSchema.safeParse(id)
-  if (!validId.success) return { ok: false, mensagem: "Ordem de serviço inválida." }
+  const validStatus = destinoSchema.safeParse(status)
+  if (!validId.success || !validStatus.success) return { ok: false, mensagem: "Pedido inválido." }
   try {
-    await api(`/ordens-servico/${validId.data}/status`, ordemServicoSchema, { metodo: "PATCH", corpo: { status } })
+    await api(`/ordens-servico/${validId.data}/status`, ordemServicoSchema, { metodo: "PATCH", corpo: { status: validStatus.data } })
   } catch (erro) { return falhaDaApi(erro) }
   redirect(`/ordens-servico/${validId.data}?aviso=status`)
 }
