@@ -55,10 +55,10 @@ export class MecanicoObrigatorioException extends BadRequestException {
   }
 }
 
-// o id precisa ser de um usuário com papel mecanico
+// o id precisa ser de um usuário ativo com papel mecanico
 export class MecanicoInvalidoException extends BadRequestException {
   constructor() {
-    super('O mecânico informado não existe');
+    super('O mecânico informado não existe ou está desativado');
   }
 }
 

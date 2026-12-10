@@ -3,6 +3,7 @@ import { JwtService } from '@nestjs/jwt';
 import * as bcrypt from 'bcrypt';
 import { UsuariosService } from '../usuarios/usuarios.service';
 import {
+  ContaDesativadaException,
   CredenciaisInvalidasException,
   EmailJaCadastradoException,
 } from './auth.excecoes';
@@ -50,6 +51,9 @@ export class AuthService {
     if (!senhaCorreta) {
       throw new CredenciaisInvalidasException();
     }
+    if (usuario.ativo === false) {
+      throw new ContaDesativadaException();
+    }
 
     // payload mínimo: só o que os guards precisam para saber quem é e o que pode
     const token = await this.jwtService.signAsync({
@@ -74,6 +78,10 @@ export class AuthService {
     // o token pode ser de um usuário que não existe mais (por exemplo, depois de rodar o seed de novo)
     if (!usuario) {
       throw new UnauthorizedException('Usuário do token não encontrado');
+    }
+    // o front confere o perfil a cada página: desativar a conta encerra a sessão dele
+    if (usuario.ativo === false) {
+      throw new ContaDesativadaException();
     }
     return usuario;
   }

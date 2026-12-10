@@ -3,10 +3,12 @@ import { JwtModule, JwtService } from '@nestjs/jwt';
 import { Test } from '@nestjs/testing';
 import { getRepositoryToken } from '@nestjs/typeorm';
 import * as bcrypt from 'bcrypt';
+import { OrdemServico } from '../ordens-servico/ordem-servico.entity';
 import { Usuario } from '../usuarios/usuario.entity';
 import { UsuariosRepository } from '../usuarios/usuarios.repository';
 import { UsuariosService } from '../usuarios/usuarios.service';
 import {
+  ContaDesativadaException,
   CredenciaisInvalidasException,
   EmailJaCadastradoException,
 } from './auth.excecoes';
@@ -122,6 +124,8 @@ describe('AuthService', () => {
         UsuariosService,
         UsuariosRepository,
         { provide: getRepositoryToken(Usuario), useValue: repositorioFalso },
+        // o UsuariosRepository também conta OS (para desativar mecânicos); aqui não é usado
+        { provide: getRepositoryToken(OrdemServico), useValue: {} },
       ],
     }).compile();
 
@@ -193,6 +197,24 @@ describe('AuthService', () => {
       expect(erro).toBeInstanceOf(CredenciaisInvalidasException);
       expect(erro.getStatus()).toBe(401);
       expect(erro.message).toBe('E-mail ou senha inválidos');
+    });
+
+    it('recusa conta desativada só depois da senha certa', async () => {
+      usuarios[0].ativo = false;
+      // senha errada: a mesma mensagem de sempre, sem revelar que a conta existe
+      expect(
+        await capturarErro(
+          service.login({ email: 'ana.souza@email.com', senha: 'errada-123' }),
+        ),
+      ).toBeInstanceOf(CredenciaisInvalidasException);
+      expect(
+        await capturarErro(
+          service.login({
+            email: 'ana.souza@email.com',
+            senha: 'senha-correta',
+          }),
+        ),
+      ).toBeInstanceOf(ContaDesativadaException);
     });
 
     it('devolve o token e o usuário quando o e-mail e a senha estão certos', async () => {

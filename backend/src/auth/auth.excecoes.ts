@@ -13,3 +13,10 @@ export class CredenciaisInvalidasException extends UnauthorizedException {
     super('E-mail ou senha inválidos');
   }
 }
+
+// só aparece depois da senha certa: quem não sabe a senha não descobre que a conta existe
+export class ContaDesativadaException extends UnauthorizedException {
+  constructor() {
+    super('Conta desativada. Fale com a administração da oficina.');
+  }
+}

@@ -89,8 +89,9 @@ export class AgendamentosRepository {
   }
 
   // só encontra o usuário se o papel dele for mecanico
+  // só mecânico ativo recebe OS nova
   buscarMecanico(id: number) {
-    return this.usuarios.findOneBy({ id, papel: 'mecanico' });
+    return this.usuarios.findOneBy({ id, papel: 'mecanico', ativo: true });
   }
 
   // confirma e cria a OS aberta na mesma transação:

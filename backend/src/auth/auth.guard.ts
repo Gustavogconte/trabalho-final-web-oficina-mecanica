@@ -7,6 +7,8 @@ import {
 import { Reflector } from '@nestjs/core';
 import { JwtService } from '@nestjs/jwt';
 import { Papel } from '../usuarios/usuario.entity';
+import { UsuariosService } from '../usuarios/usuarios.service';
+import { ContaDesativadaException } from './auth.excecoes';
 import { CHAVE_PUBLICO } from './publico.decorator';
 import { RequisicaoComUsuario } from './usuario-atual.decorator';
 
@@ -16,6 +18,7 @@ export class AuthGuard implements CanActivate {
   constructor(
     private readonly jwtService: JwtService,
     private readonly reflector: Reflector,
+    private readonly usuariosService: UsuariosService,
   ) {}
 
   async canActivate(context: ExecutionContext) {
@@ -36,22 +39,29 @@ export class AuthGuard implements CanActivate {
       throw new UnauthorizedException('Token não informado');
     }
 
+    let payload: { sub: number; email: string; papel: Papel };
     try {
       // confere a assinatura com o JWT_SECRET e a validade de 1h
-      const payload = await this.jwtService.verifyAsync<{
-        sub: number;
-        email: string;
-        papel: Papel;
-      }>(token);
-      req.usuario = {
-        id: payload.sub,
-        email: payload.email,
-        papel: payload.papel,
-      };
+      payload = await this.jwtService.verifyAsync(token);
     } catch {
       throw new UnauthorizedException('Token inválido ou expirado');
     }
 
+    // o token continua válido por até 1h: conferir no banco barra na hora
+    // quem foi desativado pelo admin ou não existe mais
+    const usuario = await this.usuariosService.buscarPorId(payload.sub);
+    if (!usuario) {
+      throw new UnauthorizedException('Usuário do token não encontrado');
+    }
+    if (usuario.ativo === false) {
+      throw new ContaDesativadaException();
+    }
+
+    req.usuario = {
+      id: payload.sub,
+      email: payload.email,
+      papel: payload.papel,
+    };
     return true;
   }
 }

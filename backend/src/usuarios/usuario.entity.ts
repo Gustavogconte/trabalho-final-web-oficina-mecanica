@@ -31,6 +31,10 @@ export class Usuario {
   @Column({ type: 'simple-enum', enum: PAPEIS, default: 'cliente' })
   papel: Papel;
 
+  // conta desativada pelo admin não entra mais; o histórico (OS, agendamentos) continua
+  @Column({ default: true })
+  ativo: boolean;
+
   @CreateDateColumn()
   criadoEm: Date;
 
