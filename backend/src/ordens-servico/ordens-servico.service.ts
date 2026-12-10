@@ -20,10 +20,15 @@ import {
   OrdensServicoRepository,
 } from './ordens-servico.repository';
 
-// do mecânico vai só o id e o nome, sem o e-mail e o telefone dele
-function resumirMecanico(ordem: OrdemServico) {
+// do mecânico e do dono do veículo vão só o id e o nome, sem e-mail e telefone
+function resumirPessoas(ordem: OrdemServico) {
+  const { cliente } = ordem.veiculo;
   return {
     ...ordem,
+    veiculo: {
+      ...ordem.veiculo,
+      cliente: { id: cliente.id, nome: cliente.nome },
+    },
     mecanico: { id: ordem.mecanico.id, nome: ordem.mecanico.nome },
   };
 }
@@ -69,12 +74,12 @@ export class OrdensServicoService {
       query,
       filtro,
     );
-    return montarPagina(ordens.map(resumirMecanico), total, query);
+    return montarPagina(ordens.map(resumirPessoas), total, query);
   }
 
   async buscar(id: number, usuario: UsuarioLogado) {
     const ordem = await this.buscarComAcesso(id, usuario);
-    return resumirMecanico(ordem);
+    return resumirPessoas(ordem);
   }
 
   // RF5: só o mecânico responsável registra, e só antes do orçamento

@@ -346,8 +346,8 @@ Validação: `tipo` é `manutencao` ou `reparacao`; `descricao` de 5 a 500 carac
 
 | Método | Rota | Acesso | Entrada | Sucesso | Erros |
 |---|---|---|---|---|---|
-| GET | `/ordens-servico` | logado | `?status&pagina&limite` | 200, paginada; mecânico vê as suas, cliente as dos seus veículos, admin todas | 401 |
-| GET | `/ordens-servico/:id` | mecânico responsável, dono do veículo, admin | | 200, com `veiculo`, `agendamento`, `mecanico`, `diagnosticos` e `orcamento` com itens | 404 |
+| GET | `/ordens-servico` | logado | `?status&pagina&limite` | 200, paginada, com `veiculo` (e o dono, `veiculo.cliente`, só id e nome) e `mecanico`; mecânico vê as suas, cliente as dos seus veículos, admin todas | 401 |
+| GET | `/ordens-servico/:id` | mecânico responsável, dono do veículo, admin | | 200, com `veiculo` (e o dono, `veiculo.cliente`, só id e nome), `agendamento`, `mecanico`, `diagnosticos` e `orcamento` com itens | 404 |
 | POST | `/ordens-servico/:id/diagnosticos` | mecânico responsável | `{ descricao, servicosNecessarios }` | 201 | 400, 404, 409 |
 | PATCH | `/ordens-servico/:id/status` | mecânico responsável, admin | `{ status: "em_diagnostico" \| "em_execucao" \| "concluida" \| "cancelada" }` | 200 | 400, 404, 409 |
 

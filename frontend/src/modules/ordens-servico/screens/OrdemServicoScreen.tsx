@@ -22,7 +22,7 @@ export default async function OrdemServicoScreen({ id }: { id: number }) {
     <header><p className="text-sm font-semibold uppercase tracking-wide text-orange-700">Atendimento #{ordem.id}</p><h1 className="mt-1 text-3xl font-bold text-zinc-950">Ordem de serviço</h1><div className="mt-3"><BadgeStatus status={ordem.status} /></div></header>
     <Cartao titulo="Veículo e agendamento" descricao={`${ordem.veiculo.marca} ${ordem.veiculo.modelo} · ${formatarPlaca(ordem.veiculo.placa)} · ${ordem.veiculo.anoFabricacao}`}>
       <p className="text-sm text-zinc-700">Serviço: {ordem.agendamento.tipo}</p><p className="mt-1 text-sm text-zinc-700">Solicitação: {ordem.agendamento.descricao}</p>
-      <p className="mt-1 text-sm text-zinc-700">Agendado para {formatarDataHora(ordem.agendamento.dataHora)}</p><p className="mt-1 text-sm text-zinc-700">Responsável: {ordem.mecanico.nome}</p>
+      <p className="mt-1 text-sm text-zinc-700">Agendado para {formatarDataHora(ordem.agendamento.dataHora)}</p>{usuario.papel !== "cliente" && <p className="mt-1 text-sm text-zinc-700">Cliente: {ordem.veiculo.cliente.nome}</p>}<p className="mt-1 text-sm text-zinc-700">Responsável: {ordem.mecanico.nome}</p>
       <p className="mt-1 text-sm text-zinc-700">Aberta em {formatarData(ordem.criadoEm)}{ordem.concluidaEm ? ` · concluída em ${formatarData(ordem.concluidaEm)}` : ""}</p>
     </Cartao>
     <Cartao titulo="Diagnósticos">

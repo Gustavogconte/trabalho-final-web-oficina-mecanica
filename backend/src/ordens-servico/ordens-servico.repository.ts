@@ -29,8 +29,9 @@ export class OrdensServicoRepository {
   buscarPorId(id: number) {
     return this.repositorio.findOne({
       where: { id },
+      // veiculo.cliente traz o dono do carro (a senha fica fora: select: false)
       relations: {
-        veiculo: true,
+        veiculo: { cliente: true },
         agendamento: true,
         mecanico: true,
         diagnosticos: true,
@@ -61,7 +62,7 @@ export class OrdensServicoRepository {
     return this.repositorio.findAndCount({
       where,
       // relations carrega tudo junto na mesma consulta, sem uma consulta por OS
-      relations: { veiculo: true, mecanico: true },
+      relations: { veiculo: { cliente: true }, mecanico: true },
       withDeleted: true,
       // as OS mais recentes primeiro
       order: { id: 'DESC' },

@@ -25,7 +25,8 @@ export default async function OrdensServicoScreen({ parametros }: { parametros: 
       <ul className="grid gap-3 md:grid-cols-2">{itens.map((ordem) => <li key={ordem.id}>
         <Cartao titulo={`OS #${ordem.id}`} descricao={`${ordem.veiculo.marca} ${ordem.veiculo.modelo} · ${formatarPlaca(ordem.veiculo.placa)}`}>
           <div className="flex flex-wrap items-center justify-between gap-3"><BadgeStatus status={ordem.status} /><span className="text-sm text-zinc-600">{formatarDataHora(ordem.criadoEm)}</span></div>
-          <p className="mt-2 text-sm text-zinc-600">Mecânico: {ordem.mecanico.nome}</p>
+          {usuario.papel !== "cliente" && <p className="mt-2 text-sm text-zinc-600">Cliente: {ordem.veiculo.cliente.nome}</p>}
+          <p className="mt-1 text-sm text-zinc-600">Mecânico: {ordem.mecanico.nome}</p>
           <Link className="mt-4 inline-flex font-semibold text-orange-800 underline underline-offset-4" href={`/ordens-servico/${ordem.id}`}>Ver detalhes<span className="sr-only"> da OS {ordem.id}</span></Link>
         </Cartao>
       </li>)}</ul>

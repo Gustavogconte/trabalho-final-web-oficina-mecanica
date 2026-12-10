@@ -33,7 +33,11 @@ describe('OrdensServicoService', () => {
     ({
       id: 12,
       mecanicoId: mecanico.id,
-      veiculo: { clienteId: cliente.id },
+      // o repository traz o dono junto (relations: veiculo.cliente)
+      veiculo: {
+        clienteId: cliente.id,
+        cliente: { id: cliente.id, nome: 'João Cliente' },
+      },
       status: 'aberta',
       orcamento: null,
       ...valores,

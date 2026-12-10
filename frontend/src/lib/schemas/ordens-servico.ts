@@ -19,9 +19,15 @@ export const orcamentoOrdemSchema = z.object({
   valorTotal: z.number(), observacao: z.string().nullable(), respondidoEm: z.string().nullable(),
   itens: z.array(itemOrdemOrcamentoSchema),
 })
+const pessoaOrdemSchema = z.object({ id: z.number().int(), nome: z.string() })
+// o veículo da OS vem com o dono (cliente), só com id e nome
+const veiculoOrdemSchema = z.object({
+  id: z.number().int(), marca: z.string(), modelo: z.string(), placa: z.string(), anoFabricacao: z.number().int(),
+  cliente: pessoaOrdemSchema,
+})
 export const ordemServicoSchema = z.object({
   id: z.number().int(), status: statusOrdemSchema, criadoEm: z.string(), concluidaEm: z.string().nullable(),
-  veiculo: z.object({ id: z.number().int(), marca: z.string(), modelo: z.string(), placa: z.string(), anoFabricacao: z.number().int() }),
+  veiculo: veiculoOrdemSchema,
   agendamento: z.object({ id: z.number().int(), dataHora: z.string(), tipo: z.string(), descricao: z.string(), status: z.string() }),
   mecanico: z.object({ id: z.number().int(), nome: z.string() }), diagnosticos: z.array(diagnosticoSchema),
   orcamento: orcamentoOrdemSchema.nullable(),
@@ -30,7 +36,7 @@ export type OrdemServico = z.infer<typeof ordemServicoSchema>
 export type FiltroOrdemServico = z.infer<typeof filtroOrdemSchema>
 export const ordemServicoListaSchema = z.object({
   id: z.number().int(), status: statusOrdemSchema, criadoEm: z.string(),
-  veiculo: z.object({ id: z.number().int(), marca: z.string(), modelo: z.string(), placa: z.string(), anoFabricacao: z.number().int() }),
+  veiculo: veiculoOrdemSchema,
   mecanico: z.object({ id: z.number().int(), nome: z.string() }),
 })
 export const ordensServicoPaginadasSchema = paginadoSchema(ordemServicoListaSchema)
