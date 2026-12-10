@@ -20,6 +20,7 @@ const MENU_POR_PAPEL: Record<Papel, ItemMenu[]> = {
     { rotulo: "Painel", href: "/painel" },
     { rotulo: "Ordens de serviço", href: "/ordens-servico" },
     { rotulo: "Orçamentos", href: "/orcamentos" },
+    { rotulo: "Meu desempenho", href: "/relatorios" },
   ],
   admin: [
     { rotulo: "Painel", href: "/painel" },
@@ -27,6 +28,8 @@ const MENU_POR_PAPEL: Record<Papel, ItemMenu[]> = {
     { rotulo: "Ordens de serviço", href: "/ordens-servico" },
     { rotulo: "Veículos", href: "/veiculos" },
     { rotulo: "Orçamentos", href: "/orcamentos" },
+    { rotulo: "Clientes", href: "/clientes" },
+    { rotulo: "Relatórios", href: "/relatorios" },
   ],
 }
 
@@ -64,6 +67,11 @@ const ATALHOS_POR_PAPEL: Record<Papel, Atalho[]> = {
       descricao: "Acompanhe os orçamentos que você montou.",
       href: "/orcamentos",
     },
+     {
+      titulo: "Meu desempenho",
+      descricao: "Sua fila de trabalho, OS concluídas e orçamentos aprovados.",
+      href: "/relatorios",
+    },
   ],
   admin: [
     {
@@ -85,6 +93,16 @@ const ATALHOS_POR_PAPEL: Record<Papel, Atalho[]> = {
       titulo: "Orçamentos",
       descricao: "Veja os orçamentos e as respostas dos clientes.",
       href: "/orcamentos",
+    },
+     {
+      titulo: "Relatórios",
+      descricao: "Números da oficina: atendimentos, orçamentos e equipe.",
+      href: "/relatorios",
+    },
+    {
+      titulo: "Clientes",
+      descricao: "Contato, veículos e atendimentos de cada cliente.",
+      href: "/clientes",
     },
   ],
 }

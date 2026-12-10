@@ -21,6 +21,11 @@ const STATUS: Record<Status, { rotulo: string; cor: string }> = {
   rejeitado: { rotulo: "Rejeitado", cor: "bg-red-100 text-red-800 ring-red-300" },
 }
 
+/** Rótulo em português de um status (usado também nos relatórios). */
+export function rotuloDoStatus(status: string) {
+  return STATUS[status as Status]?.rotulo ?? status
+}
+
 /** Status de agendamento, OS ou orçamento com rótulo em português. */
 export default function BadgeStatus({ status }: BadgeStatusProps) {
   const { rotulo, cor } = STATUS[status] ?? { rotulo: status, cor: "bg-zinc-100 text-zinc-800 ring-zinc-300" }

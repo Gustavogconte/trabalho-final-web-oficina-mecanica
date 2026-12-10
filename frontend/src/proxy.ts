@@ -23,5 +23,7 @@ export const config = {
     "/agendamentos/:path*",
     "/ordens-servico/:path*",
     "/orcamentos/:path*",
+    "/relatorios/:path*",
+    "/clientes/:path*",
   ],
 }
