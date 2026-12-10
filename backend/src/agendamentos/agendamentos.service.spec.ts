@@ -34,6 +34,13 @@ class AgendamentosRepositoryFalso {
   agendamentos: Agendamento[] = [];
   ordensServico: OrdemServico[] = [];
 
+  // guarda os filtros recebidos para o teste conferir o período calculado
+  filtrosDaLista: unknown;
+  listar(filtros: unknown) {
+    this.filtrosDaLista = filtros;
+    return Promise.resolve([[], 0]);
+  }
+
   buscarVeiculo(id: number) {
     return Promise.resolve(this.veiculos.find((v) => v.id === id) ?? null);
   }
@@ -130,6 +137,15 @@ describe('AgendamentosService', () => {
       ],
     }).compile();
     service = modulo.get(AgendamentosService);
+  });
+
+  describe('listar', () => {
+    it('filtra o mês inteiro, inclusive na virada de dezembro para janeiro', async () => {
+      await service.listar({ pagina: 1, limite: 50, mes: '2026-12' }, admin);
+      expect(repositorio.filtrosDaLista).toMatchObject({
+        periodo: { inicio: new Date(2026, 11, 1), fim: new Date(2027, 0, 1) },
+      });
+    });
   });
 
   describe('criar', () => {

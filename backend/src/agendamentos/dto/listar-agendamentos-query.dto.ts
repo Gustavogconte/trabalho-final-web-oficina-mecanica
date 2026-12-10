@@ -20,4 +20,11 @@ export class ListarAgendamentosQueryDto extends PaginacaoQueryDto {
   })
   @IsISO8601({ strict: true }, { message: 'data deve ser uma data válida' })
   data?: string;
+
+  // um mês inteiro, para o calendário; se vier junto com data, vale a data
+  @IsOptional()
+  @Matches(/^\d{4}-(0[1-9]|1[0-2])$/, {
+    message: 'mes deve estar no formato AAAA-MM',
+  })
+  mes?: string;
 }

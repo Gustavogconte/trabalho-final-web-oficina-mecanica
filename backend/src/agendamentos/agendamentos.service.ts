@@ -28,6 +28,15 @@ function intervaloDoDia(data: string) {
   };
 }
 
+// o mês do calendário, no mesmo fuso: do dia 1 até o dia 1 do mês seguinte
+function intervaloDoMes(mesPedido: string) {
+  const [ano, mes] = mesPedido.split('-').map(Number);
+  return {
+    inicio: new Date(ano, mes - 1, 1),
+    fim: new Date(ano, mes, 1),
+  };
+}
+
 @Injectable()
 export class AgendamentosService {
   constructor(
@@ -72,7 +81,11 @@ export class AgendamentosService {
         // o cliente vê só os próprios agendamentos; o admin vê todos
         clienteId: usuario.papel === 'cliente' ? usuario.id : undefined,
         status: query.status,
-        periodo: query.data ? intervaloDoDia(query.data) : undefined,
+        periodo: query.data
+          ? intervaloDoDia(query.data)
+          : query.mes
+            ? intervaloDoMes(query.mes)
+            : undefined,
       },
       query,
     );

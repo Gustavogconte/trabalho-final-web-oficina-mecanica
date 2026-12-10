@@ -347,7 +347,7 @@ Validação: `nome` de 3 a 100 caracteres, `email` válido, `senha` de 8 a 72, `
 | Método | Rota | Acesso | Entrada | Sucesso | Erros |
 |---|---|---|---|---|---|
 | POST | `/agendamentos` | cliente | `{ veiculoId, dataHora, tipo, descricao }` | 201 | 400, 404, 409 |
-| GET | `/agendamentos` | cliente, admin | `?status&data=AAAA-MM-DD&pagina&limite` | 200, paginada com `veiculo` e `cliente`; cliente vê só os seus | 401, 403 |
+| GET | `/agendamentos` | cliente, admin | `?status&data=AAAA-MM-DD&mes=AAAA-MM&pagina&limite` (`mes` traz o mês inteiro, para o calendário; com `data`, vale a data) | 200, paginada com `veiculo` e `cliente`; cliente vê só os seus | 400, 401, 403 |
 | GET | `/agendamentos/:id` | dono, admin | | 200, com `veiculo`, `cliente` e `ordemServico` | 404 |
 | PATCH | `/agendamentos/:id/status` | dono, admin | `{ status: "confirmado" \| "cancelado", mecanicoId?, observacao? }` | 200 | 400, 404, 409 |
 
@@ -390,7 +390,7 @@ Validação: de 1 a 30 itens; `tipo` é `peca` ou `servico`; `descricao` de 2 a 
 | `/veiculos/novo` | cliente | cadastro de veículo |
 | `/veiculos/[id]` | dono, admin | detalhe, edição e remoção |
 | `/veiculos/[id]/historico` | dono, admin | histórico de manutenções |
-| `/agendamentos` | cliente, admin | lista com filtros de status e data |
+| `/agendamentos` | cliente, admin | calendário do mês (padrão, `?mes=AAAA-MM`) ou lista com filtros de status e data (`?visao=lista`) |
 | `/agendamentos/novo` | cliente | solicitação de agendamento |
 | `/agendamentos/[id]` | dono, admin | detalhe; admin confirma com mecânico ou cancela; cliente cancela |
 | `/ordens-servico` | logado | lista conforme o papel |
