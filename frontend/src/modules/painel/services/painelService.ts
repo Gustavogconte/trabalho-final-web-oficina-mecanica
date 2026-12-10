@@ -69,7 +69,7 @@ const ATALHOS_POR_PAPEL: Record<Papel, Atalho[]> = {
     {
       titulo: "Agendamentos solicitados",
       descricao: "Confirme com um mecânico ou cancele cada pedido.",
-      href: "/agendamentos?status=solicitado",
+      href: "/agendamentos?visao=lista&status=solicitado",
     },
     {
       titulo: "Ordens de serviço",

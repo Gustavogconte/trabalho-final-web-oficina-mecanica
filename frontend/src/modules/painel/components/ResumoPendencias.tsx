@@ -12,7 +12,7 @@ export default async function ResumoPendencias({ papel }: { papel: Papel }) {
     const pendentes = await listarAgendamentos({ pagina: 1, status: "solicitado" })
     quantidade = pendentes.meta.total
     rotulo = "agendamentos aguardando confirmação"
-    href = "/agendamentos?status=solicitado"
+    href = "/agendamentos?visao=lista&status=solicitado"
   } else if (papel === "cliente") {
     const pendentes = await listarOrcamentos(1, "pendente")
     quantidade = pendentes.meta.total

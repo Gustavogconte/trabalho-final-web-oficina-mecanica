@@ -37,8 +37,9 @@ export default function FiltrosAgendamentos({ status, data }: FiltrosAgendamento
       onSubmit={filtrar}
       role="search"
       aria-label="Filtrar agendamentos"
-      className="mt-6 grid grid-cols-1 gap-3 rounded-xl border border-zinc-200 bg-white p-4 sm:grid-cols-[1fr_1fr_auto] sm:items-end dark:border-zinc-800 dark:bg-zinc-900"
+      className="mt-4 grid grid-cols-1 gap-3 rounded-xl border border-zinc-200 bg-white p-4 sm:grid-cols-[1fr_1fr_auto] sm:items-end dark:border-zinc-800 dark:bg-zinc-900"
     >
+      <input type="hidden" name="visao" value="lista" />
       <div className="flex flex-col gap-1">
         <label htmlFor="filtro-status" className="text-sm font-medium text-zinc-800 dark:text-zinc-200">
           Status
@@ -71,7 +72,7 @@ export default function FiltrosAgendamentos({ status, data }: FiltrosAgendamento
         </button>
         {status || data ? (
           <Link
-            href="/agendamentos"
+            href={hrefDaLista({})}
             className="text-sm font-medium text-zinc-600 underline underline-offset-4 dark:text-zinc-400"
           >
             Limpar

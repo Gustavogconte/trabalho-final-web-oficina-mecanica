@@ -12,7 +12,7 @@ import {
 const LIMITE_MAXIMO = 50
 
 /** GET /agendamentos: o cliente recebe só os dele; o admin, todos. */
-export async function listarAgendamentos(filtros: FiltrosAgendamentos) {
+export async function listarAgendamentos(filtros: Pick<FiltrosAgendamentos, "pagina" | "status" | "data">) {
   const parametros = new URLSearchParams({ pagina: String(filtros.pagina) })
   if (filtros.status) {
     parametros.set("status", filtros.status)
@@ -21,6 +21,22 @@ export async function listarAgendamentos(filtros: FiltrosAgendamentos) {
     parametros.set("data", filtros.data)
   }
   return api(`/agendamentos?${parametros}`, agendamentosPaginadosSchema)
+}
+
+/**
+ * Todos os agendamentos de um mês (AAAA-MM), para o calendário.
+ * A API devolve no máximo 50 por página, então busca as páginas seguintes até acabar.
+ */
+export async function listarAgendamentosDoMes(mes: string) {
+  const parametros = new URLSearchParams({ mes, limite: "50", pagina: "1" })
+  const primeira = await api(`/agendamentos?${parametros}`, agendamentosPaginadosSchema)
+  const itens = [...primeira.itens]
+  for (let pagina = 2; pagina <= primeira.meta.totalPaginas; pagina++) {
+    parametros.set("pagina", String(pagina))
+    const seguinte = await api(`/agendamentos?${parametros}`, agendamentosPaginadosSchema)
+    itens.push(...seguinte.itens)
+  }
+  return itens
 }
 
 /** Devolve null quando o agendamento não existe ou é de outro cliente (404 da API). */

@@ -7,7 +7,8 @@ import {
 
 /** Endereço da lista com os filtros; a página 1 e os filtros vazios ficam fora da URL. */
 export function hrefDaLista(filtros: Partial<FiltrosAgendamentos>) {
-  const parametros = new URLSearchParams()
+  // sem visao=lista a página abre no calendário
+  const parametros = new URLSearchParams({ visao: "lista" })
   if (filtros.status) {
     parametros.set("status", filtros.status)
   }
@@ -17,8 +18,12 @@ export function hrefDaLista(filtros: Partial<FiltrosAgendamentos>) {
   if (filtros.pagina && filtros.pagina > 1) {
     parametros.set("pagina", String(filtros.pagina))
   }
-  const consulta = parametros.toString()
-  return consulta ? `/agendamentos?${consulta}` : "/agendamentos"
+  return `/agendamentos?${parametros}`
+}
+
+/** Link do calendário num mês (AAAA-MM). */
+export function hrefDoCalendario(mes: string) {
+  return `/agendamentos?mes=${mes}`
 }
 
 export const ROTULOS_STATUS: Record<StatusAgendamento, string> = {

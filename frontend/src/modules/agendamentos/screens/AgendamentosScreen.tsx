@@ -2,13 +2,18 @@ import Link from "next/link"
 import { filtrosAgendamentosSchema } from "@/lib/schemas/agendamentos"
 import { exigirUsuario } from "@/lib/sessao"
 import CabecalhoPagina from "../components/CabecalhoPagina"
+import CalendarioAgendamentos, { diaNaOficina } from "../components/CalendarioAgendamentos"
 import CartaoAgendamento from "../components/CartaoAgendamento"
 import EstadoVazio from "../components/EstadoVazio"
 import FiltrosAgendamentos from "../components/FiltrosAgendamentos"
 import Paginacao from "../components/Paginacao"
-import { listarAgendamentos } from "../services/agendamentosService"
-import { hrefDaLista } from "../services/formatacao"
+import { listarAgendamentos, listarAgendamentosDoMes } from "../services/agendamentosService"
+import { hrefDaLista, hrefDoCalendario } from "../services/formatacao"
 import { AgendamentosScreenProps } from "../types/agendamentos"
+
+const CLASSE_ABA = "rounded-md px-3 py-1.5 text-sm font-medium"
+const CLASSE_ABA_ATIVA = `${CLASSE_ABA} bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900`
+const CLASSE_ABA_INATIVA = `${CLASSE_ABA} text-zinc-700 hover:bg-zinc-100 dark:text-zinc-300 dark:hover:bg-zinc-800`
 
 const CLASSE_BOTAO =
   "inline-block rounded-md bg-zinc-900 px-4 py-2.5 text-sm font-semibold text-white hover:bg-zinc-700 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-300"
@@ -17,11 +22,12 @@ export default async function AgendamentosScreen({ parametros }: AgendamentosScr
   const usuario = await exigirUsuario("cliente", "admin")
   const admin = usuario.papel === "admin"
   const filtros = filtrosAgendamentosSchema.parse(parametros)
-  const { itens, meta } = await listarAgendamentos(filtros)
-  const filtrando = Boolean(filtros.status || filtros.data)
+  const calendario = filtros.visao === "calendario"
+  // mês do calendário: o da URL ou o mês atual na hora da oficina
+  const mes = filtros.mes ?? diaNaOficina(new Date()).slice(0, 7)
 
-  return (
-    <div className="mx-auto w-full max-w-4xl px-4 py-8 sm:px-6 sm:py-10">
+  const cabecalho = (
+    <>
       <CabecalhoPagina
         titulo="Agendamentos"
         descricao={
@@ -37,6 +43,33 @@ export default async function AgendamentosScreen({ parametros }: AgendamentosScr
           )
         }
       />
+      <nav aria-label="Forma de exibir" className="mt-6 inline-flex gap-1 rounded-lg border border-zinc-200 bg-white p-1 dark:border-zinc-800 dark:bg-zinc-900">
+        <Link href={hrefDoCalendario(mes)} aria-current={calendario ? "page" : undefined} className={calendario ? CLASSE_ABA_ATIVA : CLASSE_ABA_INATIVA}>
+          Calendário
+        </Link>
+        <Link href={hrefDaLista({})} aria-current={calendario ? undefined : "page"} className={calendario ? CLASSE_ABA_INATIVA : CLASSE_ABA_ATIVA}>
+          Lista
+        </Link>
+      </nav>
+    </>
+  )
+
+  if (calendario) {
+    const doMes = await listarAgendamentosDoMes(mes)
+    return (
+      <div className="mx-auto w-full max-w-5xl px-4 py-8 sm:px-6 sm:py-10">
+        {cabecalho}
+        <CalendarioAgendamentos mes={mes} agendamentos={doMes} mostrarCliente={admin} />
+      </div>
+    )
+  }
+
+  const { itens, meta } = await listarAgendamentos(filtros)
+  const filtrando = Boolean(filtros.status || filtros.data)
+
+  return (
+    <div className="mx-auto w-full max-w-4xl px-4 py-8 sm:px-6 sm:py-10">
+      {cabecalho}
 
       {/* a key recria o formulário quando os filtros da URL mudam por um link */}
       <FiltrosAgendamentos
@@ -74,7 +107,7 @@ export default async function AgendamentosScreen({ parametros }: AgendamentosScr
           titulo="Nenhum agendamento com esses filtros"
           descricao="Tente outro status ou outra data."
           acao={
-            <Link href="/agendamentos" className={CLASSE_BOTAO}>
+            <Link href={hrefDaLista({})} className={CLASSE_BOTAO}>
               Limpar filtros
             </Link>
           }

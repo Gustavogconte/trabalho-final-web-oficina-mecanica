@@ -140,6 +140,14 @@ export const filtrosAgendamentosSchema = z.object({
     .optional()
     .catch(undefined),
   pagina: z.coerce.number().int().min(1).catch(1),
+  // o calendário é a visão padrão; a lista continua com os filtros e a paginação
+  visao: z.enum(["calendario", "lista"]).catch("calendario"),
+  // mês mostrado no calendário (AAAA-MM); sem ele, vale o mês atual
+  mes: z
+    .string()
+    .regex(/^\d{4}-(0[1-9]|1[0-2])$/)
+    .optional()
+    .catch(undefined),
 })
 
 export type FiltrosAgendamentos = z.infer<typeof filtrosAgendamentosSchema>
