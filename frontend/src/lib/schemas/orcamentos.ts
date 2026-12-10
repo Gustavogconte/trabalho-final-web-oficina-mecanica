@@ -14,4 +14,6 @@ export const orcamentoSchema = orcamentoOrdemSchema.extend({
   }),
 })
 export type Orcamento = z.infer<typeof orcamentoSchema>
-export const orcamentosPaginadosSchema = paginadoSchema(orcamentoSchema)
+// a lista da API não traz os itens: eles só vêm no detalhe (GET /orcamentos/:id)
+export const orcamentoListaSchema = orcamentoSchema.omit({ itens: true })
+export const orcamentosPaginadosSchema = paginadoSchema(orcamentoListaSchema)
