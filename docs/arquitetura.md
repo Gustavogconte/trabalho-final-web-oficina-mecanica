@@ -192,6 +192,17 @@ Os valores possíveis de cada enum ficam em constantes exportadas pelo arquivo d
 | `descricao` | texto (1000) | o que foi constatado |
 | `servicosNecessarios` | texto (1000) | serviços recomendados |
 
+### FotoDiagnostico (`fotos_diagnostico`)
+
+| Campo | Tipo | Regras |
+|---|---|---|
+| `id` | inteiro | |
+| `diagnosticoId` | Diagnostico | gravada junto com o diagnóstico (cascade insert, mesma transação) |
+| `tipo` | texto (20) | `image/jpeg`, `image/png` ou `image/webp`, lido dos primeiros bytes do arquivo, não do que o navegador informa |
+| `dados` | blob | a imagem; `select: false`, nunca sai no JSON |
+
+Até 3 fotos por diagnóstico, de até 2 MB cada. A foto fica no próprio SQLite: não há pasta de uploads nem arquivo público, e ela só é entregue pela rota que confere o acesso à OS.
+
 ### Orcamento (`orcamentos`)
 
 | Campo | Tipo | Regras |
@@ -348,7 +359,8 @@ Validação: `tipo` é `manutencao` ou `reparacao`; `descricao` de 5 a 500 carac
 |---|---|---|---|---|---|
 | GET | `/ordens-servico` | logado | `?status&pagina&limite` | 200, paginada, com `veiculo` (e o dono, `veiculo.cliente`, só id e nome) e `mecanico`; mecânico vê as suas, cliente as dos seus veículos, admin todas | 401 |
 | GET | `/ordens-servico/:id` | mecânico responsável, dono do veículo, admin | | 200, com `veiculo` (e o dono, `veiculo.cliente`, só id e nome), `agendamento`, `mecanico`, `diagnosticos` e `orcamento` com itens | 404 |
-| POST | `/ordens-servico/:id/diagnosticos` | mecânico responsável | `{ descricao, servicosNecessarios }` | 201 | 400, 404, 409 |
+| POST | `/ordens-servico/:id/diagnosticos` | mecânico responsável | JSON `{ descricao, servicosNecessarios }` ou `multipart/form-data` com esses campos e até 3 arquivos em `fotos` | 201, com `fotos: [{ id }]` | 400, 404, 409, 413 |
+| GET | `/ordens-servico/:id/fotos/:fotoId` | mecânico responsável, dono do veículo, admin | | 200, a imagem (fora do envelope `{ sucesso, dados }`) | 404 |
 | PATCH | `/ordens-servico/:id/status` | mecânico responsável, admin | `{ status: "em_diagnostico" \| "em_execucao" \| "concluida" \| "cancelada" }` | 200 | 400, 404, 409 |
 
 Validação: `descricao` e `servicosNecessarios` de 5 a 1000 caracteres.
