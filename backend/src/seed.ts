@@ -8,6 +8,7 @@ import { TipoItem } from './orcamentos/item-orcamento.entity';
 import { Orcamento } from './orcamentos/orcamento.entity';
 import { Diagnostico } from './ordens-servico/diagnostico.entity';
 import { OrdemServico } from './ordens-servico/ordem-servico.entity';
+import { Endereco } from './usuarios/endereco';
 import { Papel, Usuario } from './usuarios/usuario.entity';
 import { Veiculo } from './veiculos/veiculo.entity';
 
@@ -77,9 +78,10 @@ async function executar() {
     email: string,
     senha: string,
     papel: Papel,
+    endereco?: Endereco,
   ) {
     const hash = await bcrypt.hash(senha, 10);
-    return usuarios.save({ nome, email, senha: hash, papel });
+    return usuarios.save({ nome, email, senha: hash, papel, endereco });
   }
 
   await criarUsuario(
@@ -105,12 +107,30 @@ async function executar() {
     'joao@cliente.test',
     senhaCliente,
     'cliente',
+    {
+      cep: '85902000',
+      logradouro: 'Rua Barão do Rio Branco',
+      numero: '1200',
+      complemento: 'Apto 31',
+      bairro: 'Centro',
+      cidade: 'Toledo',
+      uf: 'PR',
+    },
   );
   const maria = await criarUsuario(
     'Maria Cliente',
     'maria@cliente.test',
     senhaCliente,
     'cliente',
+    {
+      cep: '85903000',
+      logradouro: 'Avenida Parigot de Souza',
+      numero: '450',
+      complemento: null,
+      bairro: 'Jardim Porto Alegre',
+      cidade: 'Toledo',
+      uf: 'PR',
+    },
   );
 
   const gol = await veiculos.save({

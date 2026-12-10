@@ -5,6 +5,7 @@ import {
   PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from 'typeorm';
+import { Endereco } from './endereco';
 
 export const PAPEIS = ['cliente', 'mecanico', 'admin'] as const;
 export type Papel = (typeof PAPEIS)[number];
@@ -27,6 +28,10 @@ export class Usuario {
 
   @Column({ type: 'varchar', length: 20, nullable: true })
   telefone: string | null;
+
+  // obrigatório no cadastro de cliente; mecânico e admin podem ficar sem
+  @Column(() => Endereco)
+  endereco: Endereco;
 
   @Column({ type: 'simple-enum', enum: PAPEIS, default: 'cliente' })
   papel: Papel;

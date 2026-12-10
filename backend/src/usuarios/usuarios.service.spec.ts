@@ -1,3 +1,4 @@
+import * as bcrypt from 'bcrypt';
 import type { UsuarioLogado } from '../auth/usuario-atual.decorator';
 import { EmailJaCadastradoException } from '../auth/auth.excecoes';
 import { Usuario } from './usuario.entity';
@@ -57,6 +58,35 @@ describe('UsuariosService', () => {
         papel: 'admin',
       }),
     ).rejects.toBeInstanceOf(EmailJaCadastradoException);
+  });
+
+  it('não troca o e-mail para um que já é de outra pessoa', async () => {
+    repo.buscarPorId.mockResolvedValue(mecanico);
+    repo.buscarPorEmail.mockResolvedValue({ id: 7 });
+    await expect(
+      service.atualizar(5, { email: 'Outra@Oficina.test' }),
+    ).rejects.toBeInstanceOf(EmailJaCadastradoException);
+    expect(repo.atualizar).not.toHaveBeenCalled();
+  });
+
+  it('mantém o próprio e-mail na edição e grava em minúsculas', async () => {
+    repo.buscarPorId.mockResolvedValue(mecanico);
+    repo.buscarPorEmail.mockResolvedValue({ id: 5 });
+    await service.atualizar(5, { email: 'Carlos@Oficina.test' });
+    expect(repo.atualizar).toHaveBeenCalledWith(
+      5,
+      expect.objectContaining({ email: 'carlos@oficina.test' }),
+    );
+  });
+
+  it('redefine a senha gravando só o hash', async () => {
+    repo.buscarPorId.mockResolvedValue(mecanico);
+    await service.redefinirSenha(5, { senha: 'novaSenha123' });
+    const [, dados] = repo.atualizar.mock.calls[0];
+    expect(dados.senha).not.toBe('novaSenha123');
+    await expect(bcrypt.compare('novaSenha123', dados.senha!)).resolves.toBe(
+      true,
+    );
   });
 
   it('não deixa o admin desativar a própria conta', async () => {

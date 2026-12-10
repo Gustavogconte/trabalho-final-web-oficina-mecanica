@@ -2,6 +2,7 @@ import {
   Body,
   Controller,
   Get,
+  HttpCode,
   Param,
   ParseIntPipe,
   Patch,
@@ -18,6 +19,7 @@ import { AtualizarStatusUsuarioDto } from './dto/atualizar-status-usuario.dto';
 import { AtualizarUsuarioDto } from './dto/atualizar-usuario.dto';
 import { CriarUsuarioDto } from './dto/criar-usuario.dto';
 import { ListarUsuariosQueryDto } from './dto/listar-usuarios-query.dto';
+import { RedefinirSenhaDto } from './dto/redefinir-senha.dto';
 import { UsuariosService } from './usuarios.service';
 
 // administração de usuários: todas as rotas são só do admin
@@ -48,6 +50,16 @@ export class UsuariosController {
     @Body() dto: AtualizarUsuarioDto,
   ) {
     return this.usuariosService.atualizar(id, dto);
+  }
+
+  // 204: a senha nunca volta na resposta
+  @Patch(':id/senha')
+  @HttpCode(204)
+  redefinirSenha(
+    @Param('id', ParseIntPipe) id: number,
+    @Body() dto: RedefinirSenhaDto,
+  ) {
+    return this.usuariosService.redefinirSenha(id, dto);
   }
 
   @Patch(':id/status')

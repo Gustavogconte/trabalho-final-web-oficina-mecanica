@@ -90,6 +90,15 @@ describe('AuthService', () => {
     email: 'Ana.Souza@Email.com',
     senha: 'senha-segura-123',
     telefone: '41999990000',
+    endereco: {
+      cep: '85902-000',
+      logradouro: 'Rua Sete de Setembro',
+      numero: '100',
+      complemento: '',
+      bairro: 'Centro',
+      cidade: 'Toledo',
+      uf: 'PR',
+    },
   };
 
   function gravarAna() {
@@ -153,6 +162,20 @@ describe('AuthService', () => {
 
       expect(resposta.papel).toBe('cliente');
       expect(usuarios[0].papel).toBe('cliente');
+    });
+
+    it('grava o endereço com o CEP só em dígitos e sem complemento vazio', async () => {
+      await service.cadastrar(cadastro);
+
+      expect(usuarios[0].endereco).toEqual({
+        cep: '85902000',
+        logradouro: 'Rua Sete de Setembro',
+        numero: '100',
+        complemento: null,
+        bairro: 'Centro',
+        cidade: 'Toledo',
+        uf: 'PR',
+      });
     });
 
     it('grava o e-mail em minúsculas', async () => {

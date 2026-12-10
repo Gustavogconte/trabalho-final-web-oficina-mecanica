@@ -1,6 +1,7 @@
 import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import * as bcrypt from 'bcrypt';
+import { paraEndereco } from '../usuarios/dto/endereco.dto';
 import { UsuariosService } from '../usuarios/usuarios.service';
 import {
   ContaDesativadaException,
@@ -35,6 +36,7 @@ export class AuthService {
       senha,
       // telefone vazio vira nulo
       telefone: dto.telefone || null,
+      endereco: paraEndereco(dto.endereco),
       papel: 'cliente',
     });
   }

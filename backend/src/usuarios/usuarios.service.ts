@@ -6,7 +6,9 @@ import { montarPagina } from '../comum/paginacao';
 import { AtualizarStatusUsuarioDto } from './dto/atualizar-status-usuario.dto';
 import { AtualizarUsuarioDto } from './dto/atualizar-usuario.dto';
 import { CriarUsuarioDto } from './dto/criar-usuario.dto';
+import { paraEndereco } from './dto/endereco.dto';
 import { ListarUsuariosQueryDto } from './dto/listar-usuarios-query.dto';
+import { RedefinirSenhaDto } from './dto/redefinir-senha.dto';
 import { Usuario } from './usuario.entity';
 import {
   DesativarPropriaContaException,
@@ -61,17 +63,39 @@ export class UsuariosService {
       email,
       senha,
       telefone: dto.telefone || null,
+      endereco: dto.endereco ? paraEndereco(dto.endereco) : undefined,
       papel: dto.papel,
     });
   }
 
   async atualizar(id: number, dto: AtualizarUsuarioDto) {
-    await this.buscarParaAdmin(id);
+    const usuario = await this.buscarParaAdmin(id);
+    // nada para mudar: o update do TypeORM sem campos daria erro
+    if (Object.values(dto).every((valor) => valor === undefined)) {
+      return usuario;
+    }
+    // o e-mail é o login: não pode repetir o de outra pessoa
+    const email = dto.email?.toLowerCase();
+    if (email) {
+      const dono = await this.usuariosRepository.buscarPorEmail(email);
+      if (dono && dono.id !== id) {
+        throw new EmailJaCadastradoException();
+      }
+    }
     return this.usuariosRepository.atualizar(id, {
       nome: dto.nome,
+      email,
       // telefone vazio apaga o telefone; ausente mantém o atual
       telefone: dto.telefone === undefined ? undefined : dto.telefone || null,
+      endereco: dto.endereco ? paraEndereco(dto.endereco) : undefined,
     });
+  }
+
+  // para quem esqueceu a senha: o admin define uma nova e passa para a pessoa
+  async redefinirSenha(id: number, dto: RedefinirSenhaDto) {
+    await this.buscarParaAdmin(id);
+    const senha = await bcrypt.hash(dto.senha, 10);
+    await this.usuariosRepository.atualizar(id, { senha });
   }
 
   async mudarStatus(

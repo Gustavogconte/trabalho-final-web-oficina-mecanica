@@ -1,10 +1,14 @@
+import { Type } from 'class-transformer';
 import {
   IsEmail,
+  IsNotEmptyObject,
   IsOptional,
   IsString,
   Length,
   MaxLength,
+  ValidateNested,
 } from 'class-validator';
+import { EnderecoDto } from '../../usuarios/dto/endereco.dto';
 
 // não tem campo papel: com o whitelist, quem tentar mandar o papel recebe 400
 export class CadastroDto {
@@ -24,4 +28,10 @@ export class CadastroDto {
   @IsString({ message: 'telefone deve ser um texto' })
   @MaxLength(20, { message: 'telefone deve ter no máximo 20 caracteres' })
   telefone?: string;
+
+  // o cliente precisa de endereço; cada campo é conferido no EnderecoDto
+  @IsNotEmptyObject({}, { message: 'endereco é obrigatório' })
+  @ValidateNested({ message: 'endereco deve ser um objeto' })
+  @Type(() => EnderecoDto)
+  endereco: EnderecoDto;
 }
